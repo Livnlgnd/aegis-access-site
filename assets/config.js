@@ -8,12 +8,6 @@ window.SITE_CONFIG = {
   "headline": "Biometric access control that never leaves the building.",
   "subhead": "A white-label access node for security integrators. Local face matching, Axis door control, encrypted templates, and a signed audit trail — installed and branded as your product.",
   "pricing": {
-    "starter": 950,
-    "pro": 1850,
-    "annualStarter": 190,
-    "annualPro": 380,
-    "doorPack": 350,
-    "cameraPack": 250,
     "whiteLabelLicense": 4500
   },
   "checkoutEndpoint": "",
