@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Aegis Access — White-label biometric access control</title>
+    <meta name="description" content="Biometric access control that never leaves the building. A white-label access node for security integrators. Local face matching, Axis door control, encrypted templates, and a signed audit trail — installed and branded as your product." />
+    <meta name="theme-color" content="#070b12" />
+    <meta name="color-scheme" content="light" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+    <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="assets/styles.css" />
+    <script defer src="assets/config.js"></script>
+    <script defer src="assets/app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header" data-header>
+      <div class="wrap header-inner">
+        <a class="brand" href="#top" aria-label="Aegis Access home">
+          <img src="assets/logo.svg" alt="" width="36" height="36" />
+          <span class="brand-copy">
+            <strong>AEGIS</strong>
+            <small>Biometric access</small>
+          </span>
+        </a>
+        <nav class="nav" data-nav aria-label="Primary">
+          <a href="#platform">Platform</a>
+          <a href="#white-label">White label</a>
+          <a href="#process">Process</a>
+          <a href="#pricing">Pricing</a>
+          <a class="nav-cta" href="#contact">Book a call</a>
+        </nav>
+        <button class="nav-toggle" type="button" data-nav-toggle aria-label="Toggle navigation" aria-expanded="false">
+          <span></span><span></span>
+        </button>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero" id="top">
+        <div class="wrap hero-grid">
+          <div class="hero-copy reveal">
+            <p class="eyebrow"><span></span> Built for security integrators</p>
+            <h1>Biometric access control that never leaves the building.</h1>
+            <p class="hero-sub">A white-label access node for security integrators. Local face matching, Axis door control, encrypted templates, and a signed audit trail — installed and branded as your product.</p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#contact">Book a deployment review</a>
+              <a class="btn btn-ghost" href="#platform">See the platform</a>
+            </div>
+            <ul class="hero-points">
+              <li>Offline-first matching</li>
+              <li>Encrypted 128-d templates</li>
+              <li>Axis &amp; HTTP relay control</li>
+              <li>Signed audit trail</li>
+            </ul>
+          </div>
+
+          <div class="hero-visual reveal" aria-hidden="true">
+            <div class="mock-window">
+              <div class="mock-top">
+                <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+                <em>AEGIS · LIVE VERIFICATION</em>
+              </div>
+              <div class="mock-body">
+                <div class="mock-camera">
+                  <div class="mock-frame"></div>
+                  <div class="mock-scan"></div>
+                  <span class="mock-badge">1 SUBJECT</span>
+                  <span class="mock-fps">24 FPS · LOCAL</span>
+                </div>
+                <div class="mock-result">
+                  <div class="mock-check">✓</div>
+                  <div>
+                    <strong>Access granted</strong>
+                    <p>Main entrance · unlocked</p>
+                  </div>
+                  <span class="mock-confidence">98%</span>
+                </div>
+                <div class="mock-stats">
+                  <div><span>Threshold</span><strong>0.50</strong></div>
+                  <div><span>Liveness</span><strong>Blink</strong></div>
+                  <div><span>Templates</span><strong>Encrypted</strong></div>
+                </div>
+              </div>
+            </div>
+            <div class="hero-glow"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="proof">
+        <div class="wrap proof-grid">
+          <div><strong>100%</strong><span>local inference</span></div>
+          <div><strong>AES-256</strong><span>template vault</span></div>
+          <div><strong>&lt;1s</strong><span>1:N decision</span></div>
+          <div><strong>0</strong><span>images uploaded</span></div>
+        </div>
+      </section>
+
+      <section class="section" id="platform">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <p class="eyebrow"><span></span> The platform</p>
+            <h2>Everything a door needs. Nothing a cloud needs.</h2>
+            <p>Sentry-class access control packaged for your brand, your installers, and your support organization.</p>
+          </div>
+          <div class="feature-grid">
+            <article class="feature reveal">
+              <div class="feature-icon">◎</div>
+              <h3>Local 1:N face verification</h3>
+              <p>SSD detection, 68-point landmarks, FaceNet descriptors, liveness challenge, ambiguity margin, and a sub-second local decision.</p>
+            </article>
+            <article class="feature reveal">
+              <div class="feature-icon">⌁</div>
+              <h3>Real door control</h3>
+              <p>Axis VAPIX and HTTP relay drivers with schedules, holidays, role and department ACLs, anti-passback, and a two-person rule.</p>
+            </article>
+            <article class="feature reveal">
+              <div class="feature-icon">▣</div>
+              <h3>Encrypted identity vault</h3>
+              <p>AES-GCM 256 templates bound to the device, OS-keystore keys on desktop, and a passphrase-protected backup/restore workflow.</p>
+            </article>
+            <article class="feature reveal">
+              <div class="feature-icon">≡</div>
+              <h3>Tamper-evident audit</h3>
+              <p>Every access and admin action is hash-chained and exportable. Verify integrity from the console before an incident review.</p>
+            </article>
+            <article class="feature reveal">
+              <div class="feature-icon">↗</div>
+              <h3>Signed webhook alerts</h3>
+              <p>Door failures, policy blocks, operator lockouts, and clock rollback alerts delivered with HMAC signatures and offline retry.</p>
+            </article>
+            <article class="feature reveal">
+              <div class="feature-icon">◇</div>
+              <h3>Optional LAN hub</h3>
+              <p>PostgreSQL/Fastify control plane for signed identity bundles, device scopes, token rotation, revocation, and audit aggregation.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-alt" id="white-label">
+        <div class="wrap white-grid">
+          <div class="white-copy reveal">
+            <p class="eyebrow"><span></span> White-label program</p>
+            <h2>Ship it as your product, not ours.</h2>
+            <p>We build a branded edition of the desktop app, installer, and sales site. You keep the customer relationship, the pricing, and the deployment.</p>
+            <ul class="check-list">
+              <li>Your product name, app ID, URL scheme, and installer identity</li>
+              <li>Your accent palette, icon, favicon, and documentation</li>
+              <li>Separate license and update signing keys</li>
+              <li>Your own update feed and release channel</li>
+              <li>Standalone sales site with your domain and pricing</li>
+              <li>Source-level white-label build, not a hosted tenant</li>
+            </ul>
+          </div>
+          <div class="white-card reveal">
+            <p class="white-card-label">White-label edition</p>
+            <p class="white-card-price"><span data-price="whiteLabelLicense">$4,500</span><small>one-time</small></p>
+            <p class="white-card-copy">Includes branded build pipeline, installer, standalone site, and a perpetual distribution license for your customer base.</p>
+            <ul>
+              <li>Branded Windows installer</li>
+              <li>Separate license keypair</li>
+              <li>Separate update keypair</li>
+              <li>Sales site + deployment guide</li>
+              <li>90-minute handoff session</li>
+            </ul>
+            <a class="btn btn-primary full" href="#contact">Start a white-label edition</a>
+            <p class="fine-print">Annual support and per-site licenses are quoted separately.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="process">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <p class="eyebrow"><span></span> Deployment path</p>
+            <h2>From brand kit to first door in days.</h2>
+          </div>
+          <ol class="steps">
+            <li class="reveal"><span>01</span><div><h3>Brand intake</h3><p>Name, app ID, palette, icon, support email, domain, and pricing.</p></div></li>
+            <li class="reveal"><span>02</span><div><h3>Branded build</h3><p>We generate the app identity, installer, trust anchors, and standalone site.</p></div></li>
+            <li class="reveal"><span>03</span><div><h3>Pilot door</h3><p>Install, enroll, bind an Axis controller, verify liveness, and test the audit trail.</p></div></li>
+            <li class="reveal"><span>04</span><div><h3>Handoff</h3><p>License keys, update channel, backup policy, and support runbook delivered to your team.</p></div></li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="section section-alt" id="pricing">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <p class="eyebrow"><span></span> Pricing</p>
+            <h2>Perpetual software. Predictable capacity.</h2>
+            <p>One-time base licenses with optional annual support. Door and camera packs expand capacity without a subscription.</p>
+          </div>
+          <div class="pricing-grid">
+            <article class="price-card reveal">
+              <p class="price-name">Starter</p>
+              <p class="price-value"><span data-price="starter">$950</span></p>
+              <p class="price-desc">One kiosk, two doors, four camera streams.</p>
+              <ul>
+                <li>Local 1:N verification</li>
+                <li>Axis &amp; HTTP relay control</li>
+                <li>Encrypted templates</li>
+                <li>Hash-chained audit</li>
+                <li>Encrypted backup</li>
+              </ul>
+              <button class="btn btn-outline full" type="button" data-buy="starter">Request a quote</button>
+            </article>
+            <article class="price-card featured reveal">
+              <span class="price-tag">Most deployed</span>
+              <p class="price-name">Pro</p>
+              <p class="price-value"><span data-price="pro">$1,850</span></p>
+              <p class="price-desc">Four kiosks, four doors, eight camera streams, LAN hub.</p>
+              <ul>
+                <li>Everything in Starter</li>
+                <li>Central signed sync</li>
+                <li>Device scopes &amp; revocation</li>
+                <li>Department ACLs</li>
+                <li>Two-person rule</li>
+                <li>Alert webhooks</li>
+              </ul>
+              <button class="btn btn-primary full" type="button" data-buy="pro">Request a quote</button>
+            </article>
+            <article class="price-card reveal">
+              <p class="price-name">White label</p>
+              <p class="price-value"><span data-price="whiteLabelLicense">$4,500</span></p>
+              <p class="price-desc">Branded edition for integrators and resellers.</p>
+              <ul>
+                <li>Branded app &amp; installer</li>
+                <li>Separate trust anchors</li>
+                <li>Standalone sales site</li>
+                <li>Update channel</li>
+                <li>Handoff session</li>
+              </ul>
+              <button class="btn btn-outline full" type="button" data-buy="whiteLabelLicense">Start a conversation</button>
+            </article>
+          </div>
+          <p class="pricing-note reveal">Annual support: <span data-price="annualStarter">$190</span> Starter · <span data-price="annualPro">$380</span> Pro. Extra door pack <span data-price="doorPack">$350</span>; camera pack <span data-price="cameraPack">$250</span>.</p>
+        </div>
+      </section>
+
+      <section class="section" id="faq">
+        <div class="wrap faq-wrap">
+          <div class="section-head reveal">
+            <p class="eyebrow"><span></span> Questions</p>
+            <h2>What buyers ask first.</h2>
+          </div>
+          <div class="faq reveal">
+            <details><summary>Does the white-label build still call home?</summary><p>No. Matching, encryption, door control, and audit stay local. The only network traffic is to your configured door controller, optional sync hub, update feed, and alert webhook.</p></details>
+            <details><summary>Can we use our own license keys?</summary><p>Yes. The white-label pipeline generates separate license and update trust anchors so your licenses and releases are independent from the direct Sentry Access product.</p></details>
+            <details><summary>What hardware is supported?</summary><p>Windows 10/11 desktop or mini-PC, USB or built-in camera, Axis devices with VAPIX, and generic HTTP relays. RTSP/NVR camera ingestion is available for the camera gateway.</p></details>
+            <details><summary>Is the source included?</summary><p>The white-label edition includes a source-level build pipeline for your organization. Redistribution terms are defined in the white-label agreement.</p></details>
+            <details><summary>Can you host it for us?</summary><p>The optional LAN hub is self-hosted PostgreSQL/Fastify. We can support a private deployment, but the kiosk remains fully functional without it.</p></details>
+          </div>
+        </div>
+      </section>
+
+      <section class="section contact" id="contact">
+        <div class="wrap contact-grid">
+          <div class="reveal">
+            <p class="eyebrow"><span></span> Next step</p>
+            <h2>Bring a door. We’ll bring the node.</h2>
+            <p>Tell us your brand, market, and first site. We’ll respond with a white-label build plan, licensing terms, and a pilot checklist.</p>
+            <ul class="contact-points">
+              <li><strong>Email</strong> <a href="mailto:joshua@sentryaccess.net">joshua@sentryaccess.net</a></li>
+              <li><strong>Web</strong> <a href="https://livnlgnd.github.io/aegis-access-site">livnlgnd.github.io/aegis-access-site</a></li>
+              <li><strong>Company</strong> Vybelive LLC</li>
+            </ul>
+          </div>
+          <form class="contact-form reveal" data-contact-form>
+            <label>Name<input name="name" autocomplete="name" required /></label>
+            <label>Company<input name="company" autocomplete="organization" /></label>
+            <label>Email<input name="email" type="email" autocomplete="email" required /></label>
+            <label>First site / market<textarea name="message" rows="3" placeholder="Two doors, Axis A1210, 120 staff, Q3 pilot"></textarea></label>
+            <button class="btn btn-primary full" type="submit">Send inquiry</button>
+            <p class="fine-print">This static site opens your mail client. No data is stored on this page.</p>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <div class="brand">
+          <img src="assets/logo.svg" alt="" width="30" height="30" />
+          <span class="brand-copy"><strong>Aegis Access</strong><small>Vybelive LLC</small></span>
+        </div>
+        <p>© 2026 Vybelive LLC. All rights reserved.</p>
+        <nav aria-label="Legal">
+          <a href="privacy.html">Privacy</a>
+          <a href="terms.html">Terms</a>
+          <a href="mailto:joshua@sentryaccess.net">Contact</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>
