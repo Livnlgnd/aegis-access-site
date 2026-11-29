@@ -1695,7 +1695,7 @@ function startLiveLoop(){
     markSteps(-1);
     startMotionWatch();
     updateCamUI();
-    scheduleCameraCheck(3200);
+    scheduleCameraCheck(2000);
     return;
   }
   simulate('known', true);
@@ -1766,7 +1766,7 @@ async function enableCamera(){
     markSteps(-1);
     updateCamUI();
     startMotionWatch();
-    scheduleCameraCheck(3400);
+    scheduleCameraCheck(1800);
     toast('Camera on', 'Live preview only — nothing is stored or saved', 'ok');
   } catch (err) {
     const denied = err && (err.name === 'NotAllowedError' || err.name === 'SecurityError');
