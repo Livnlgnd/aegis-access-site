@@ -1,0 +1,2416 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Interactive product demo of Aegis Access: local face verification, Axis door control, encrypted templates, and a signed audit trail.">
+<title>Aegis Access — Interactive Product Demo</title>
+<style>
+:root{
+  --bg:#070b12;
+  --bg2:#080d15;
+  --panel:#0b1119;
+  --panel2:#0e1621;
+  --panel3:#111b27;
+  --line:rgba(255,255,255,.075);
+  --line2:rgba(255,255,255,.045);
+  --text:#e8eff8;
+  --muted:#8292a8;
+  --dim:#5c6c81;
+  --accent:#60b3fa;
+  --accent2:#2578eb;
+  --a:96,179,250;
+  --green:#34d399;
+  --red:#fb7185;
+  --amber:#fbbf24;
+  --purple:#a78bfa;
+  --radius:14px;
+  --font:"Segoe UI Variable Text","Segoe UI",Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
+  --mono:"Cascadia Mono","Cascadia Code",Consolas,ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  background:var(--bg);color:var(--text);font-family:var(--font);
+  font-size:13px;line-height:1.45;-webkit-font-smoothing:antialiased;
+  overflow:hidden;
+}
+b,strong{font-weight:650}
+p{margin:0}
+button{font:inherit;color:inherit}
+::selection{background:rgba(var(--a),.3)}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.09);border-radius:8px}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.16)}
+::-webkit-scrollbar-track{background:transparent}
+.mono{font-family:var(--mono);font-size:10px;letter-spacing:.02em}
+.muted{color:var(--muted)}
+.dim{color:var(--dim)}
+.green{color:var(--green)}
+.red{color:var(--red)}
+.amber{color:var(--amber)}
+.blue{color:var(--accent)}
+.purple{color:var(--purple)}
+.i{width:15px;height:15px;flex:0 0 auto}
+.dot{width:6px;height:6px;border-radius:50%;display:inline-block;background:var(--muted);flex:0 0 auto}
+.dot.green{background:var(--green);box-shadow:0 0 7px rgba(52,211,153,.7)}
+.dot.red{background:var(--red);box-shadow:0 0 7px rgba(251,113,133,.6)}
+.dot.amber{background:var(--amber);box-shadow:0 0 7px rgba(251,191,36,.45)}
+.dot.blue{background:var(--accent);box-shadow:0 0 7px rgba(var(--a),.65)}
+.dot.live{animation:pulseDot 1.8s ease-in-out infinite}
+@keyframes pulseDot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.8)}}
+
+/* ---------- Shell ---------- */
+.app{display:grid;grid-template-columns:242px minmax(0,1fr);height:100vh}
+.sidebar{
+  background:linear-gradient(180deg,#080d15,#070b12 60%);
+  border-right:1px solid var(--line2);display:flex;flex-direction:column;
+  padding:16px 12px 12px;min-height:0;
+}
+.brand{display:flex;align-items:center;gap:11px;padding:2px 6px 16px}
+.logo{
+  width:37px;height:37px;display:inline-grid;place-items:center;border-radius:11px;
+  background:linear-gradient(150deg,rgba(var(--a),.22),rgba(var(--a),.04));
+  border:1px solid rgba(var(--a),.35);color:var(--accent);
+  box-shadow:0 0 20px rgba(var(--a),.14),inset 0 1px 0 rgba(255,255,255,.08);
+  transition:color .3s,border-color .3s,background .3s;
+}
+.logo svg{width:75%;height:75%}
+.brand strong{display:block;font-size:16px;letter-spacing:.16em;line-height:1.15}
+.brand small{display:block;font-size:8px;letter-spacing:.18em;color:var(--dim);font-weight:700}
+.node-status{
+  display:flex;align-items:center;gap:9px;margin:0 4px 16px;padding:9px 10px;
+  border:1px solid var(--line2);border-radius:9px;background:rgba(255,255,255,.018);
+}
+.node-status b{display:block;font-size:11px}
+.node-status small{font-size:9.5px;color:var(--dim)}
+nav{display:flex;flex-direction:column;gap:2px}
+.nav-label{margin:6px 10px 6px;font-size:8.5px;font-weight:750;letter-spacing:.16em;color:var(--dim)}
+.nav-item{
+  display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:0;border-radius:8px;
+  background:transparent;color:#9dacbf;font-size:12px;font-weight:550;text-align:left;cursor:pointer;
+  position:relative;transition:background .15s,color .15s;
+}
+.nav-item .i{width:16px;height:16px;opacity:.85}
+.nav-item:hover{background:rgba(255,255,255,.035);color:#dbe6f2}
+.nav-item.active{background:rgba(var(--a),.1);color:#eaf4ff}
+.nav-item.active::before{
+  content:"";position:absolute;left:-12px;top:8px;bottom:8px;width:2px;border-radius:2px;
+  background:var(--accent);box-shadow:0 0 10px rgba(var(--a),.8);
+}
+.nav-item.active .i{color:var(--accent);opacity:1}
+.nav-item em{
+  margin-left:auto;font-style:normal;font-size:9px;font-weight:700;color:var(--accent);
+  background:rgba(var(--a),.12);border:1px solid rgba(var(--a),.2);border-radius:20px;padding:0 6px;
+}
+.enroll-btn{
+  margin:10px 4px 0;height:33px;border-radius:8px;border:1px dashed rgba(var(--a),.32);
+  background:rgba(var(--a),.06);color:#cfe7ff;font-size:11px;font-weight:600;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:7px;transition:.15s;
+}
+.enroll-btn:hover{background:rgba(var(--a),.12);border-color:rgba(var(--a),.5)}
+.side-bottom{margin-top:auto;padding-top:12px;display:flex;flex-direction:column;gap:9px}
+.engine-card{
+  border:1px solid var(--line2);border-radius:10px;padding:10px 11px;
+  background:linear-gradient(160deg,rgba(var(--a),.05),transparent 70%);
+}
+.engine-row{display:flex;align-items:center;gap:7px;font-size:10.5px}
+.engine-card p{font-size:9px;color:var(--dim);margin:3px 0 7px}
+.engine-bar{height:3px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden}
+.engine-bar i{display:block;height:100%;width:64%;border-radius:3px;background:linear-gradient(90deg,var(--accent2),var(--accent));box-shadow:0 0 8px rgba(var(--a),.7)}
+.engine-card small{display:block;margin-top:6px;font-size:8.5px;color:var(--dim);letter-spacing:.04em}
+.wl-chip{
+  display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:9px;
+  background:rgba(255,255,255,.025);color:#b9c7d8;padding:8px 9px;font-size:10px;cursor:pointer;text-align:left;
+}
+.wl-chip:hover{border-color:rgba(var(--a),.4);color:#e5f1ff}
+.wl-chip .i{color:var(--accent);width:14px;height:14px}
+.wl-chip b{display:block;font-size:10px;letter-spacing:.02em}
+.wl-chip small{display:block;color:var(--dim);font-size:8.5px}
+.version{text-align:center;font-family:var(--mono);font-size:8px;color:#3f4c5e;letter-spacing:.08em}
+
+.main{display:flex;flex-direction:column;min-width:0;min-height:0;background:
+  radial-gradient(1100px 500px at 18% -10%,rgba(var(--a),.07),transparent 60%),var(--bg)}
+.topbar{
+  height:54px;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px;border-bottom:1px solid var(--line2);
+  background:rgba(7,11,18,.66);backdrop-filter:blur(12px);z-index:5;
+}
+.crumb{display:flex;align-items:center;gap:7px;font-size:11.5px}
+.crumb span{color:var(--dim)}
+.crumb b{font-weight:600;color:#dce8f5}
+.top-actions{display:flex;align-items:center;gap:8px}
+.top-user{display:flex;align-items:center;gap:8px;margin-left:6px;padding-left:12px;border-left:1px solid var(--line2)}
+.top-user b{display:block;font-size:11px;line-height:1.2}
+.top-user small{display:block;font-size:8.5px;color:var(--dim)}
+.view{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;padding:20px 22px 104px;min-height:0}
+.view.enter{animation:fadeUp .38s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+
+/* ---------- Atoms ---------- */
+.pill{
+  display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:6px;
+  border:1px solid var(--line);background:rgba(255,255,255,.025);color:var(--muted);
+  font-size:8.5px;font-weight:700;letter-spacing:.09em;white-space:nowrap;
+}
+.pill .dot{width:5px;height:5px}
+.pill.success,.pill.online{color:var(--green);border-color:rgba(52,211,153,.24);background:rgba(52,211,153,.06)}
+.pill.danger{color:var(--red);border-color:rgba(251,113,133,.26);background:rgba(251,113,133,.07)}
+.pill.amber{color:var(--amber);border-color:rgba(251,191,36,.25);background:rgba(251,191,36,.06)}
+.pill.blue,.pill.info{color:var(--accent);border-color:rgba(var(--a),.26);background:rgba(var(--a),.07)}
+.pill.purple{color:var(--purple);border-color:rgba(167,139,250,.26);background:rgba(167,139,250,.07)}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;height:32px;padding:0 12px;
+  border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:#cfdbe9;
+  font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;transition:.15s;text-decoration:none;
+}
+.btn:hover{background:rgba(255,255,255,.075);border-color:rgba(255,255,255,.14)}
+.btn .i{width:13px;height:13px}
+.btn.primary{
+  background:linear-gradient(135deg,var(--accent),var(--accent2));color:#041120;border-color:transparent;
+  box-shadow:0 8px 24px -12px rgba(var(--a),.9);
+}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.ghost{background:rgba(255,255,255,.02)}
+.btn.small{height:28px;padding:0 10px;font-size:10px;border-radius:7px}
+.btn.tiny{height:25px;padding:0 8px;font-size:9.5px;border-radius:6px;gap:5px}
+.btn.tiny .i{width:11px;height:11px}
+.btn.full{width:100%}
+.btn.danger{color:#ffdbe1;border-color:rgba(251,113,133,.35);background:rgba(251,113,133,.1)}
+.btn.danger:hover{background:rgba(251,113,133,.18)}
+.btn:disabled{opacity:.45;cursor:default}
+.icon-btn{
+  width:29px;height:29px;display:inline-grid;place-items:center;border-radius:7px;
+  border:1px solid transparent;background:transparent;color:#93a4b8;cursor:pointer;position:relative;
+}
+.icon-btn:hover{background:rgba(255,255,255,.05);color:#e3eefa;border-color:var(--line)}
+.icon-btn .i{width:15px;height:15px}
+.icon-btn.bell em{
+  position:absolute;top:5px;right:5px;width:5px;height:5px;border-radius:50%;background:var(--red);
+  box-shadow:0 0 6px rgba(251,113,133,.9);
+}
+.avatar{
+  width:32px;height:32px;border-radius:50%;display:inline-grid;place-items:center;flex:0 0 auto;
+  font-size:9.5px;font-weight:700;color:#e4f1ff;letter-spacing:.02em;
+  background:linear-gradient(145deg,#2b6fb8,#17395d);border:1px solid rgba(255,255,255,.13);
+}
+.avatar.xs{width:23px;height:23px;font-size:7.5px}
+.avatar.sm{width:27px;height:27px;font-size:8.5px}
+.avatar.lg{width:52px;height:52px;font-size:15px}
+.avatar.purple{background:linear-gradient(145deg,#7c5bd6,#34265d)}
+.avatar.pink{background:linear-gradient(145deg,#b85a8d,#5a2843)}
+.avatar.amber{background:linear-gradient(145deg,#b8832b,#5a3c14)}
+.avatar.green{background:linear-gradient(145deg,#2f8b68,#173f31)}
+.avatar.red{background:linear-gradient(145deg,#a84d5d,#4a1e26)}
+.panel{
+  border:1px solid var(--line);border-radius:var(--radius);background:
+    linear-gradient(170deg,rgba(255,255,255,.022),transparent 45%),var(--panel);
+  padding:14px;
+}
+.panel-head{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding-bottom:11px;margin-bottom:11px;border-bottom:1px solid var(--line2);
+  font-size:9px;font-weight:700;letter-spacing:.11em;color:#9fb0c3;text-transform:uppercase;
+}
+.panel-head > span:first-child{display:flex;align-items:center;gap:7px}
+.panel-head .i{width:14px;height:14px;color:var(--dim)}
+.panel-head .mono{color:var(--dim)}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:16px}
+.page-head .eyebrow{font-size:8.5px;font-weight:750;letter-spacing:.18em;color:var(--accent);margin-bottom:5px;opacity:.9}
+.page-head h1{font-size:24px;line-height:1.1;margin:0 0 5px;letter-spacing:-.02em;font-weight:650}
+.page-head .sub{font-size:11.5px;color:var(--muted);max-width:660px}
+.head-actions{display:flex;align-items:center;gap:7px;flex-shrink:0;padding-bottom:2px}
+.tag{
+  display:inline-flex;align-items:center;height:19px;padding:0 6px;border-radius:5px;
+  font-size:8.5px;font-weight:600;letter-spacing:.03em;color:#a9b8ca;
+  background:rgba(255,255,255,.045);border:1px solid var(--line2);
+}
+.tag.dept{color:#9fc8ff;background:rgba(var(--a),.08);border-color:rgba(var(--a),.18)}
+.tag.warn{color:var(--amber);background:rgba(251,191,36,.07);border-color:rgba(251,191,36,.2)}
+.tag-row{display:flex;flex-wrap:wrap;gap:4px}
+.stack{display:flex;flex-direction:column;gap:12px}
+
+/* ---------- Overview ---------- */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin-bottom:12px}
+.kpi{
+  position:relative;overflow:hidden;border:1px solid var(--line);border-radius:12px;padding:13px 14px 12px;
+  background:linear-gradient(165deg,rgba(255,255,255,.03),transparent 55%),var(--panel);
+}
+.kpi::after{
+  content:"";position:absolute;right:-30px;top:-40px;width:120px;height:120px;border-radius:50%;
+  background:radial-gradient(circle,rgba(var(--a),.12),transparent 68%);pointer-events:none;
+}
+.kpi-top{display:flex;align-items:center;justify-content:space-between;font-size:8.5px;font-weight:700;letter-spacing:.12em;color:var(--dim)}
+.kpi-top .i{width:13px;height:13px;color:#46566a}
+.kpi b{display:block;font-size:25px;letter-spacing:-.03em;line-height:1.15;margin:7px 0 2px;font-variant-numeric:tabular-nums}
+.kpi .delta{font-size:9.5px;color:var(--green)}
+.kpi .delta.red{color:var(--red)}
+.kpi .spark{width:100%;height:26px;margin-top:7px;display:block;overflow:visible}
+.kpi .spark path{fill:none;stroke:var(--accent);stroke-width:1.5;opacity:.65}
+.ov-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:12px;align-items:start}
+.chart-card{min-width:0}
+.legend{display:flex;gap:12px;font-size:9px;letter-spacing:.02em;color:var(--muted);text-transform:none;font-weight:500}
+.legend i{width:7px;height:7px;border-radius:2px;display:inline-block;margin-right:5px}
+.legend .g{background:var(--accent)}
+.legend .d{background:var(--red)}
+.chart{position:relative;height:196px;padding:6px 0 22px}
+.chart .grid{position:absolute;inset:6px 0 22px;display:flex;flex-direction:column;justify-content:space-between}
+.chart .grid i{height:1px;background:var(--line2)}
+.chart svg{position:relative;width:100%;height:100%;overflow:visible}
+.chart .area{fill:url(#areaGrad)}
+.chart .line{fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;filter:drop-shadow(0 4px 10px rgba(var(--a),.35))}
+.chart .line.denied{stroke:var(--red);stroke-width:1.5;stroke-dasharray:4 4;opacity:.8}
+.chart .labels{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;font-family:var(--mono);font-size:8px;color:var(--dim);letter-spacing:.05em}
+.chart-foot{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;border-top:1px solid var(--line2);padding-top:11px}
+.chart-foot span{display:block;font-size:8px;letter-spacing:.1em;color:var(--dim);font-weight:700}
+.chart-foot b{font-size:13px;letter-spacing:-.01em}
+.feedlist{display:flex;flex-direction:column}
+.feed-row{display:flex;align-items:center;gap:9px;padding:7px 2px;border-bottom:1px solid var(--line2)}
+.feed-row.fresh{animation:rowFlash .8s ease}
+@keyframes rowFlash{0%{background:rgba(var(--a),.14)}100%{background:transparent}}
+.feed-row:last-child{border-bottom:0}
+@keyframes slideIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.feed-row > div{min-width:0;flex:1}
+.feed-row b{display:block;font-size:11px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.feed-row small{display:block;font-size:9px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.feed-row .res{font-size:9px;font-weight:700;letter-spacing:.06em;text-align:right}
+.feed-row .res small{color:var(--dim);font-weight:500}
+.site-row{display:flex;align-items:center;gap:9px;padding:7px 2px;border-bottom:1px solid var(--line2)}
+.site-row:last-child{border-bottom:0}
+.site-row > div{flex:1;min-width:0}
+.site-row b{display:block;font-size:11px;line-height:1.3}
+.site-row small{display:block;font-size:9px;color:var(--dim)}
+.site-row em{font-style:normal;font-size:10px;font-weight:650}
+.license-row{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:8px}
+.license-row b{color:#dbe8f6;font-size:10.5px}
+.license-bar{height:4px;border-radius:3px;background:rgba(255,255,255,.06);margin-top:5px;overflow:hidden}
+.license-bar i{display:block;height:100%;width:var(--w);background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:3px}
+.license-card p{font-size:9px;color:var(--dim);margin-top:10px}
+.wl-band{
+  margin-top:12px;display:flex;align-items:center;gap:18px;padding:15px 17px;border-radius:var(--radius);
+  border:1px solid rgba(var(--a),.18);
+  background:linear-gradient(100deg,rgba(var(--a),.09),rgba(var(--a),.02) 46%,transparent 80%),var(--panel);
+}
+.wl-band .i{width:22px;height:22px;color:var(--accent)}
+.wl-band > div{flex:1;min-width:0}
+.wl-band b{display:block;font-size:13px}
+.wl-band p{font-size:10.5px;color:var(--muted);margin-top:2px}
+.swatches{display:flex;gap:5px}
+.swatches i{width:16px;height:16px;border-radius:50%;border:1px solid rgba(255,255,255,.16)}
+
+/* ---------- Live ---------- */
+.live-grid{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:12px;align-items:start}
+.camera-card{
+  border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--panel);
+  box-shadow:0 20px 60px -30px rgba(0,0,0,.9);
+}
+.camera-head{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;
+  border-bottom:1px solid var(--line2);background:rgba(255,255,255,.014);font-size:9px;color:var(--dim);
+}
+.camera-head .right{margin-left:auto;color:#7c8ea4}
+.stage{
+  position:relative;aspect-ratio:16/9;min-height:290px;overflow:hidden;
+  background:radial-gradient(120% 90% at 50% 0%,#12202e 0%,#0a121b 48%,#050a10 100%);
+}
+.feed{position:absolute;inset:0}
+.feed-wall{
+  position:absolute;inset:0;
+  background:
+    linear-gradient(90deg,transparent 0 12%,rgba(255,255,255,.018) 12% 12.3%,transparent 12.3% 87.7%,rgba(255,255,255,.018) 87.7% 88%,transparent 88%),
+    linear-gradient(180deg,rgba(var(--a),.055),transparent 55%);
+}
+.feed-door{
+  position:absolute;left:64%;top:24%;width:22%;height:62%;border-radius:2px 2px 0 0;
+  border:1px solid rgba(140,180,215,.09);background:linear-gradient(180deg,rgba(90,140,180,.05),rgba(0,0,0,.25));
+  box-shadow:inset 0 0 40px rgba(0,0,0,.5);
+}
+.feed-door::after{
+  content:"";position:absolute;left:-10%;top:12%;width:120%;height:8%;border-radius:50%;
+  background:rgba(150,190,220,.05);filter:blur(8px);
+}
+.feed-pool{
+  position:absolute;left:26%;top:8%;width:48%;height:70%;border-radius:50%;
+  background:radial-gradient(circle,rgba(140,190,230,.16),transparent 66%);filter:blur(14px);
+}
+.feed-grain{
+  position:absolute;inset:-40%;opacity:.32;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");
+  animation:grain 1.1s steps(2) infinite;
+}
+@keyframes grain{0%{transform:translate(0,0)}50%{transform:translate(-2%,1.5%)}100%{transform:translate(1%,-1%)}}
+.feed-vignette{
+  position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(115% 85% at 50% 45%,transparent 45%,rgba(2,5,9,.72) 100%);
+  box-shadow:inset 0 0 90px rgba(0,0,0,.75);
+}
+.feed-scan{
+  position:absolute;left:0;right:0;height:80px;top:0;pointer-events:none;
+  background:linear-gradient(180deg,transparent,rgba(var(--a),.055) 55%,rgba(var(--a),.11) 50%,transparent);
+  animation:sweep 6.5s linear infinite;mix-blend-mode:screen;
+}
+@keyframes sweep{0%{transform:translateY(-100px);opacity:0}12%{opacity:.9}88%{opacity:.9}100%{transform:translateY(430px);opacity:0}}
+.subject{position:absolute;inset:0;opacity:0;transform:scale(1.035);transition:opacity .6s ease,transform .9s ease;filter:blur(.2px)}
+.subject svg{width:100%;height:100%;display:block}
+.stage.present .subject{opacity:1;transform:scale(1)}
+.stage.denied .subject{opacity:.72;filter:grayscale(.35) brightness(.85) blur(.4px)}
+.stage.attack .subject{opacity:.85;animation:jitter .32s steps(2) 3}
+@keyframes jitter{0%{transform:translate(0)}25%{transform:translate(2px,-1px)}50%{transform:translate(-2px,1px)}100%{transform:translate(0)}}
+.guide{
+  position:absolute;left:36.5%;top:15%;width:27%;height:56%;border-radius:46% 46% 44% 44%/40% 40% 58% 58%;
+  border:1.5px solid rgba(var(--a),.5);opacity:0;transition:opacity .3s;pointer-events:none;
+  box-shadow:0 0 26px rgba(var(--a),.14),inset 0 0 30px rgba(var(--a),.05);
+}
+.stage.present .guide{opacity:1}
+.guide::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;overflow:hidden;
+  background:repeating-linear-gradient(180deg,rgba(var(--a),.055) 0 1px,transparent 1px 4px);
+  opacity:.4;mix-blend-mode:screen;
+}
+.guide i{
+  position:absolute;width:16px;height:16px;border:2px solid var(--accent);opacity:.9;
+}
+.guide i:nth-child(1){left:-12px;top:-8px;border-right:0;border-bottom:0;border-radius:6px 0 0 0}
+.guide i:nth-child(2){right:-12px;top:-8px;border-left:0;border-bottom:0;border-radius:0 6px 0 0}
+.guide i:nth-child(3){left:-12px;bottom:-8px;border-right:0;border-top:0;border-radius:0 0 0 6px}
+.guide i:nth-child(4){right:-12px;bottom:-8px;border-left:0;border-top:0;border-radius:0 0 6px 0}
+.guide .scanbeam{
+  position:absolute;left:-4%;right:-4%;top:0;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,transparent,var(--accent),transparent);
+  box-shadow:0 0 12px var(--accent);animation:scan 2.1s ease-in-out infinite;
+}
+@keyframes scan{0%{top:2%;opacity:0}10%{opacity:1}90%{opacity:1}100%{top:97%;opacity:0}}
+.bbox{
+  position:absolute;left:33.5%;top:12%;width:33%;height:63%;opacity:0;transition:opacity .3s;pointer-events:none;
+}
+.stage.present .bbox{opacity:1}
+.bbox em{position:absolute;width:12px;height:12px;border:1.5px solid rgba(96,220,190,.85)}
+.bbox em:nth-child(1){left:0;top:0;border-right:0;border-bottom:0}
+.bbox em:nth-child(2){right:0;top:0;border-left:0;border-bottom:0}
+.bbox em:nth-child(3){left:0;bottom:0;border-right:0;border-top:0}
+.bbox em:nth-child(4){right:0;bottom:0;border-left:0;border-top:0}
+.bbox i{position:absolute;width:4px;height:4px;border-radius:50%;background:rgba(96,220,190,.85);box-shadow:0 0 6px rgba(96,220,190,.8)}
+.stage.denied .bbox em,.stage.denied .bbox i{border-color:rgba(251,113,133,.9);background:rgba(251,113,133,.9)}
+.hud{position:absolute;display:flex;flex-direction:column;gap:5px;font-family:var(--mono);font-size:8px;letter-spacing:.07em;color:#7e93a7;pointer-events:none}
+.hud.left{left:12px;top:12px}
+.hud.right{right:12px;top:12px;text-align:right;align-items:flex-end}
+.hud span{background:rgba(4,9,15,.55);border:1px solid rgba(255,255,255,.06);border-radius:4px;padding:2px 6px;backdrop-filter:blur(4px)}
+.hud .ok{color:var(--green);border-color:rgba(52,211,153,.25)}
+.hud .warn{color:var(--red);border-color:rgba(251,113,133,.25)}
+.cam-foot{
+  position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;
+  padding:8px 12px;font-size:9px;color:#94a7bb;pointer-events:none;
+  background:linear-gradient(180deg,transparent,rgba(3,6,10,.72));
+}
+.cam-foot > span{display:flex;align-items:center;gap:6px}
+.cam-foot .i{width:12px;height:12px}
+.stage-badge{
+  position:absolute;left:50%;bottom:44px;transform:translateX(-50%);z-index:3;
+  padding:4px 10px;border-radius:20px;font-size:8px;font-weight:700;letter-spacing:.12em;
+  background:rgba(6,12,18,.7);border:1px solid rgba(255,255,255,.09);color:#9db0c4;
+  opacity:0;transition:.3s;white-space:nowrap;
+}
+.stage.present .stage-badge{opacity:1}
+.live-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1px solid var(--line2);background:rgba(255,255,255,.012)}
+.step{padding:9px 10px 9px 12px;border-right:1px solid var(--line2);position:relative;min-width:0}
+.step:last-child{border-right:0}
+.step span{display:flex;align-items:center;gap:5px;font-size:7.5px;letter-spacing:.1em;font-weight:700;color:#4f6074;text-transform:uppercase}
+.step b{display:block;font-size:10px;margin-top:3px;color:#93a5b9;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.step .num{
+  width:13px;height:13px;border-radius:50%;display:inline-grid;place-items:center;
+  border:1px solid #33414f;font-size:6.5px;color:#5f7184;
+}
+.step.done span{color:var(--green)}
+.step.done .num{border-color:rgba(52,211,153,.5);background:rgba(52,211,153,.12);color:var(--green)}
+.step.done b{color:#d5e4f2}
+.step.active span{color:var(--accent)}
+.step.active .num{border-color:rgba(var(--a),.6);color:var(--accent);box-shadow:0 0 10px rgba(var(--a),.35)}
+.step.active::after{
+  content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;
+  background:linear-gradient(90deg,var(--accent2),var(--accent));box-shadow:0 0 10px rgba(var(--a),.6);
+}
+.step.deny span,.step.deny b{color:var(--red)}
+.sim-bar{
+  display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:9px 12px;
+  border-top:1px solid var(--line2);background:rgba(255,255,255,.015);
+}
+.sim-bar .label{font-size:7.5px;letter-spacing:.13em;font-weight:800;color:#42536a;margin-right:2px}
+.sim-bar .spacer{flex:1}
+.sim-btn{
+  height:26px;padding:0 9px;border-radius:6px;border:1px solid var(--line);
+  background:rgba(255,255,255,.035);color:#aebdcd;font-size:9.5px;font-weight:600;cursor:pointer;
+  display:inline-flex;align-items:center;gap:5px;
+}
+.sim-btn:hover{background:rgba(var(--a),.12);color:#e3f1ff;border-color:rgba(var(--a),.3)}
+.sim-btn .i{width:11px;height:11px}
+.live-bottom{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.liveness-ring{display:flex;align-items:center;gap:14px}
+.ring{
+  --p:0;--c:var(--accent);--sz:56px;width:var(--sz);height:var(--sz);border-radius:50%;flex:0 0 auto;
+  background:conic-gradient(var(--c) calc(var(--p)*1%),rgba(255,255,255,.08) 0);
+  display:grid;place-items:center;position:relative;transition:background .3s;
+}
+.ring::after{
+  content:"";position:absolute;inset:5px;border-radius:50%;background:#0b1119;
+}
+.ring > *{position:relative;z-index:1}
+.ring b{font-size:13px;letter-spacing:-.02em}
+.ring small{font-size:7.5px;color:var(--dim);display:block;text-align:center;margin-top:-2px}
+.liveness-ring b{font-size:11px;display:block}
+.liveness-ring p{font-size:9.5px;color:var(--dim);margin-top:2px}
+.quality-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
+.quality-grid > div{display:flex;justify-content:space-between;font-size:9.5px;color:var(--dim);padding:2px 0}
+.quality-grid b{font-size:9.5px}
+.result-card{
+  border:1px solid var(--line);border-radius:var(--radius);padding:14px;background:
+    linear-gradient(165deg,rgba(var(--a),.05),transparent 48%),var(--panel);
+  position:relative;overflow:hidden;transition:border-color .3s,background .3s;
+}
+.result-card[data-state="granted"]{
+  border-color:rgba(52,211,153,.34);
+  background:linear-gradient(165deg,rgba(52,211,153,.1),transparent 55%),var(--panel);
+}
+.result-card[data-state="denied"]{
+  border-color:rgba(251,113,133,.34);
+  background:linear-gradient(165deg,rgba(251,113,133,.09),transparent 55%),var(--panel);
+}
+.result-card .result-head{display:flex;align-items:center;justify-content:space-between;font-size:8.5px;font-weight:700;letter-spacing:.11em;color:#8fa2b6;margin-bottom:13px}
+.result-card .result-head > span:first-child{display:flex;align-items:center;gap:6px}
+.result-card .result-head .i{width:13px;height:13px;color:var(--dim)}
+.person-row{display:flex;align-items:center;gap:11px;padding-bottom:13px;border-bottom:1px solid var(--line2)}
+.person-row > div:nth-child(2){flex:1;min-width:0}
+.person-row b{display:block;font-size:13.5px}
+.person-row p{font-size:9.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.conf-ring{
+  --p:0;--c:var(--green);width:64px;height:64px;border-radius:50%;flex:0 0 auto;
+  background:conic-gradient(var(--c) calc(var(--p)*1%),rgba(255,255,255,.07) 0);
+  display:grid;place-items:center;position:relative;transition:background .4s;
+}
+.conf-ring::after{content:"";position:absolute;inset:5px;border-radius:50%;background:#0b1119}
+.conf-ring b{position:relative;z-index:1;font-size:17px;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.conf-ring small{font-size:9px;color:var(--dim);position:relative;z-index:1;margin-left:1px}
+.verdict{padding:12px 0 11px}
+.verdict b{display:block;font-size:13px;margin-bottom:2px}
+.verdict p{font-size:9.5px;color:var(--muted)}
+.door-strip{
+  display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;
+  background:rgba(255,255,255,.03);border:1px solid var(--line2);font-size:10.5px;
+}
+.door-strip .i{width:14px;height:14px;color:var(--dim)}
+.door-strip em{margin-left:auto;font-style:normal;font-size:8.5px;font-weight:750;letter-spacing:.1em}
+.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:11px;border:1px solid var(--line2);border-radius:9px;overflow:hidden}
+.result-grid > div{padding:8px 10px;border-right:1px solid var(--line2);border-bottom:1px solid var(--line2)}
+.result-grid > div:nth-child(2n){border-right:0}
+.result-grid > div:nth-last-child(-n+2){border-bottom:0}
+.result-grid span{display:block;font-size:7.5px;letter-spacing:.1em;color:var(--dim);font-weight:700}
+.result-grid b{display:block;font-size:11px;margin-top:2px;font-variant-numeric:tabular-nums}
+.idle-note{display:flex;align-items:center;gap:8px;font-size:9.5px;color:var(--dim);margin-top:10px}
+.idle-note .i{width:12px;height:12px}
+.activity-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line2)}
+.activity-row:last-child{border-bottom:0}
+.activity-row > div{flex:1;min-width:0}
+.activity-row b{display:block;font-size:10.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.activity-row small{font-size:8.5px;color:var(--dim);display:block}
+.activity-row em{font-style:normal;font-size:9.5px;font-weight:700}
+.privacy-note{display:flex;align-items:center;gap:7px;font-size:9px;color:#55677c;margin-top:10px;line-height:1.4}
+.privacy-note .i{width:12px;height:12px;flex:0 0 auto}
+.threshold-chip{
+  display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 9px;border-radius:7px;
+  border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:10px;color:#b7c5d6;cursor:pointer;
+}
+.threshold-chip:hover{border-color:rgba(var(--a),.35)}
+.threshold-chip b{color:#e8f2fd;font-family:var(--mono);font-size:10px}
+
+/* ---------- Doors ---------- */
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-bottom:12px}
+.tile{border:1px solid var(--line);border-radius:11px;padding:11px 13px;background:var(--panel)}
+.tile span{display:block;font-size:8px;letter-spacing:.11em;font-weight:700;color:var(--dim)}
+.tile b{display:block;font-size:20px;letter-spacing:-.03em;margin:4px 0 1px}
+.tile em{font-style:normal;font-size:9px;color:var(--dim)}
+.doors-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;align-items:start}
+.door-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.door-card{
+  border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel);
+  display:flex;flex-direction:column;gap:9px;transition:border-color .25s,box-shadow .25s;
+}
+.door-card.unlocked{border-color:rgba(52,211,153,.45);box-shadow:0 0 0 1px rgba(52,211,153,.15),0 14px 40px -24px rgba(52,211,153,.6)}
+.door-card.featured{background:linear-gradient(170deg,rgba(var(--a),.045),transparent 55%),var(--panel)}
+.door-top{display:flex;align-items:flex-start;gap:9px}
+.door-icon{
+  width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:0 0 auto;
+  background:rgba(var(--a),.09);border:1px solid rgba(var(--a),.18);color:var(--accent);
+}
+.door-icon .i{width:16px;height:16px}
+.door-top > div{flex:1;min-width:0}
+.door-top b{display:block;font-size:12px;line-height:1.25}
+.door-top p{font-size:9px;color:var(--dim)}
+.door-meta{display:flex;align-items:center;justify-content:space-between;font-size:9px;color:#7e91a6;gap:8px}
+.door-meta span{display:flex;align-items:center;gap:5px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.door-meta .i{width:11px;height:11px;opacity:.7}
+.door-activity{display:flex;align-items:center;gap:8px;padding-top:2px}
+.door-activity > span{font-size:7px;letter-spacing:.09em;color:#4b5c70;font-weight:700}
+.bars{display:flex;align-items:flex-end;gap:2px;height:20px;flex:1;min-width:0}
+.bars i{flex:1;min-width:2px;height:var(--h);background:rgba(var(--a),.3);border-radius:1px}
+.bars i.hot{background:rgba(var(--a),.62)}
+.door-activity em{font-style:normal;font-size:10px;font-weight:700;color:#c7d6e6}
+.door-actions{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line2);padding-top:9px;margin-top:2px}
+.door-actions .last{margin-left:auto;font-size:8px;color:#4f6073}
+.policy-item{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--line2)}
+.policy-item:last-of-type{border-bottom:0}
+.policy-item > div{flex:1}
+.policy-item b{display:block;font-size:11px}
+.policy-item p{font-size:9px;color:var(--dim);margin-top:1px}
+.policy-item em{font-style:normal;font-family:var(--mono);font-size:8.5px;color:#5f7288;padding-top:4px}
+.toggle{
+  width:30px;height:17px;border-radius:20px;border:1px solid var(--line);background:rgba(255,255,255,.06);
+  position:relative;cursor:pointer;flex:0 0 auto;padding:0;transition:.2s;margin-top:2px;
+}
+.toggle i{position:absolute;left:2px;top:2px;width:11px;height:11px;border-radius:50%;background:#8296ab;transition:.2s}
+.toggle.on{background:rgba(var(--a),.25);border-color:rgba(var(--a),.5)}
+.toggle.on i{left:15px;background:var(--accent);box-shadow:0 0 8px rgba(var(--a),.8)}
+.week{display:flex;gap:4px}
+.week span{
+  width:24px;height:20px;border-radius:4px;display:grid;place-items:center;font-size:8px;
+  color:#5a6b7e;background:rgba(255,255,255,.03);border:1px solid transparent;
+}
+.week span.on{color:var(--accent);background:rgba(var(--a),.09);border-color:rgba(var(--a),.2)}
+.health-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line2)}
+.health-row > div{flex:1;min-width:0}
+.health-row b{display:block;font-size:10px;line-height:1.3}
+.health-row small{display:block;font-size:8.5px;color:var(--dim)}
+.health-row em{font-style:normal;font-family:var(--mono);font-size:8.5px;color:var(--green)}
+.event-line{display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-bottom:1px solid var(--line2)}
+.event-line:last-child{border-bottom:0}
+.event-line > div{min-width:0}
+.event-line b{display:block;font-size:10px}
+.event-line small{display:block;font-size:8.5px;color:var(--dim)}
+.big-num{font-size:26px;letter-spacing:-.03em;font-weight:650}
+.countdown{height:4px;border-radius:3px;background:rgba(255,255,255,.06);margin:9px 0 5px;overflow:hidden}
+.countdown i{display:block;height:100%;width:var(--w);background:linear-gradient(90deg,var(--accent2),var(--accent))}
+
+/* ---------- Cameras ---------- */
+.cam-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:12px;align-items:start}
+.stream{display:flex;align-items:center;gap:11px;padding:10px;border:1px solid var(--line2);border-radius:10px;margin-bottom:8px;background:rgba(255,255,255,.018)}
+.stream:last-child{margin-bottom:0}
+.stream .thumb{
+  width:64px;height:40px;border-radius:6px;flex:0 0 auto;position:relative;overflow:hidden;
+  background:linear-gradient(160deg,#16232f,#080d14);border:1px solid var(--line);
+}
+.stream .thumb::after{
+  content:"";position:absolute;inset:0;background:
+    radial-gradient(circle at 55% 40%,rgba(140,190,230,.35),transparent 42%),
+    repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.03) 3px 4px);
+}
+.stream .thumb i{position:absolute;left:50%;top:42%;width:16px;height:16px;border-radius:50%;background:rgba(10,16,23,.8);transform:translate(-50%,-50%)}
+.stream b{display:block;font-size:11px}
+.stream small{display:block;font-size:8.5px;color:var(--dim);font-family:var(--mono)}
+.stream .grow{flex:1;min-width:0}
+.obs-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line2);font-size:10px}
+.obs-row span{color:var(--dim)}
+.obs-row b{font-weight:600}
+.cam-note{
+  display:flex;align-items:center;gap:8px;margin-top:12px;padding:9px 11px;border-radius:9px;
+  border:1px solid rgba(var(--a),.16);background:rgba(var(--a),.05);font-size:9.5px;color:#93a9be;line-height:1.5;
+}
+.cam-note .i{width:13px;height:13px;color:var(--accent);flex:0 0 auto}
+
+/* ---------- Directory ---------- */
+.dir-toolbar{display:flex;align-items:center;gap:9px;margin-bottom:12px;flex-wrap:wrap}
+.searchbox{
+  display:flex;align-items:center;gap:7px;height:31px;padding:0 10px;border-radius:8px;flex:1;min-width:220px;
+  border:1px solid var(--line);background:rgba(255,255,255,.03);color:#6b7c90;font-size:10.5px;
+}
+.searchbox:focus-within{border-color:rgba(var(--a),.4);background:rgba(var(--a),.03)}
+.searchbox .i{width:13px;height:13px}
+.searchbox input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--text);font:inherit;font-size:11px}
+.searchbox input::placeholder{color:#55677b}
+.filter-row{display:flex;gap:5px}
+.filter{
+  height:27px;padding:0 9px;border-radius:6px;border:1px solid var(--line2);background:transparent;
+  font-size:9.5px;color:#8295a9;cursor:pointer;
+}
+.filter:hover{border-color:var(--line);color:#c7d6e6}
+.filter.active{background:rgba(var(--a),.1);border-color:rgba(var(--a),.3);color:#dceeff}
+.count{font-family:var(--mono);font-size:9px;color:var(--dim);margin-left:auto}
+.people{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.person-card{
+  border:1px solid var(--line);border-radius:11px;padding:11px;background:var(--panel);cursor:pointer;
+  transition:.15s;text-align:left;position:relative;
+}
+.person-card:hover{border-color:rgba(var(--a),.32);background:linear-gradient(170deg,rgba(var(--a),.05),transparent 60%),var(--panel2);transform:translateY(-1px)}
+.person-card.new{border-color:rgba(52,211,153,.4);box-shadow:0 0 0 1px rgba(52,211,153,.15),0 0 30px -8px rgba(52,211,153,.35)}
+.person-top{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+.person-top > div{flex:1;min-width:0}
+.person-top b{display:block;font-size:11.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.person-top p{font-size:8.5px;color:var(--dim);font-family:var(--mono)}
+.person-top .icon-btn{width:22px;height:22px}
+.person-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:9px;font-size:8.5px;color:var(--dim);gap:8px}
+.person-bottom > span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.template-line{
+  display:flex;align-items:center;gap:5px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line2);
+  font-size:8px;color:#4f6377;font-family:var(--mono);letter-spacing:.01em;
+}
+.template-line .i{width:10px;height:10px}
+.dir-note{display:flex;align-items:center;gap:7px;margin-top:12px;font-size:9.5px;color:#5b6e83}
+.dir-note .i{width:12px;height:12px}
+
+/* ---------- Audit ---------- */
+.audit-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px;align-items:start}
+.audit-table{width:100%;border-collapse:collapse;font-size:10px}
+.audit-table th{
+  text-align:left;font-size:7.5px;letter-spacing:.1em;color:#55687c;font-weight:700;
+  padding:0 8px 8px 0;border-bottom:1px solid var(--line2);white-space:nowrap;
+}
+.audit-table td{padding:7px 8px 7px 0;border-bottom:1px solid var(--line2);color:#a9b9ca;vertical-align:middle}
+.audit-table tr:last-child td{border-bottom:0}
+.audit-table tbody tr{animation:slideIn .3s ease both}
+.audit-table .mono{color:#7c90a6;font-size:9px}
+.table-person{display:flex;align-items:center;gap:7px}
+.table-person b{font-size:10px;font-weight:600;white-space:nowrap}
+.audit-table .pill{height:18px;font-size:7.5px;letter-spacing:.06em}
+.hash{font-family:var(--mono);font-size:8px;color:#4b5f74}
+.chain{display:flex;align-items:center;gap:3px;margin:12px 0}
+.chain i{
+  flex:1;height:6px;border-radius:2px;background:rgba(var(--a),.22);
+  border:1px solid rgba(var(--a),.25);
+}
+.chain i.on{background:linear-gradient(90deg,var(--accent2),var(--accent));border-color:transparent;box-shadow:0 0 8px rgba(var(--a),.5)}
+.chain-meta{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line2);font-size:9px;color:var(--dim)}
+.chain-meta b{color:#c7d7e7;font-size:9.5px}
+.retention + .retention{margin-top:8px}
+.retention b{display:block;font-size:10.5px}
+.retention p{font-size:9px;color:var(--dim)}
+.audit-filters{display:flex;gap:5px;margin-bottom:10px;flex-wrap:wrap}
+
+/* ---------- Settings ---------- */
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:11px}
+.field label{font-size:8px;letter-spacing:.11em;font-weight:700;color:var(--dim)}
+.field input[type=text],.field input[type=email],.field input[type=url],.field select{
+  height:32px;border-radius:7px;border:1px solid var(--line);background:rgba(255,255,255,.03);
+  color:var(--text);padding:0 10px;font:inherit;font-size:11px;outline:0;
+}
+.field input:focus,.field select:focus{border-color:rgba(var(--a),.45)}
+.field .hint{font-size:8.5px;color:#506277}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.slider{
+  -webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:3px;margin:10px 0 5px;
+  background:linear-gradient(90deg,var(--accent) var(--fill,50%),rgba(255,255,255,.09) var(--fill,50%));
+  outline:0;
+}
+.slider::-webkit-slider-thumb{
+  -webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#eaf4ff;
+  border:2px solid var(--accent);box-shadow:0 0 0 3px rgba(var(--a),.18);cursor:pointer;
+}
+.slider-row{display:flex;justify-content:space-between;font-family:var(--mono);font-size:8.5px;color:var(--dim)}
+.threshold-read{display:flex;align-items:baseline;gap:6px;margin:2px 0 4px}
+.threshold-read b{font-size:24px;letter-spacing:-.03em}
+.threshold-read span{font-size:9px;color:var(--dim)}
+.brand-picker{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:4px}
+.brand-opt{
+  display:flex;align-items:center;gap:9px;padding:8px;border-radius:9px;border:1px solid var(--line);
+  background:rgba(255,255,255,.02);cursor:pointer;text-align:left;
+}
+.brand-opt:hover{border-color:rgba(255,255,255,.18)}
+.brand-opt.active{border-color:rgba(var(--a),.5);background:rgba(var(--a),.08)}
+.brand-opt .mark{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;flex:0 0 auto;border:1px solid rgba(255,255,255,.14)}
+.brand-opt .mark svg{width:70%;height:70%}
+.brand-opt b{display:block;font-size:10px;line-height:1.3}
+.brand-opt small{display:block;font-size:8px;color:var(--dim)}
+.setting-row{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--line2)}
+.setting-row:last-child{border-bottom:0}
+.setting-row > div{flex:1}
+.setting-row b{display:block;font-size:10.5px}
+.setting-row p{font-size:9px;color:var(--dim);margin-top:1px}
+.danger-zone{border-color:rgba(251,113,133,.22)!important;background:linear-gradient(170deg,rgba(251,113,133,.05),transparent 60%),var(--panel)!important}
+
+/* ---------- Overlays ---------- */
+.toasts{position:fixed;right:18px;bottom:84px;z-index:220;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{
+  display:flex;align-items:center;gap:9px;padding:10px 13px;border-radius:9px;min-width:250px;max-width:360px;
+  background:#101a25;border:1px solid rgba(var(--a),.28);box-shadow:0 18px 50px -18px rgba(0,0,0,.9);
+  font-size:11px;animation:toastIn .3s cubic-bezier(.2,.9,.3,1.2) both;pointer-events:auto;
+}
+.toast .ti{
+  width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;
+  background:rgba(var(--a),.14);color:var(--accent);
+}
+.toast .ti .i{width:13px;height:13px}
+.toast.ok .ti{background:rgba(52,211,153,.14);color:var(--green)}
+.toast.bad .ti{background:rgba(251,113,133,.14);color:var(--red)}
+.toast small{display:block;color:var(--dim);font-size:9px}
+.toast b{display:block;font-size:11px;line-height:1.3}
+@keyframes toastIn{from{opacity:0;transform:translateX(30px) scale(.97)}to{opacity:1;transform:none}}
+.toast.out{animation:toastOut .25s ease forwards}
+@keyframes toastOut{to{opacity:0;transform:translateX(24px)}}
+
+.modal-back{
+  position:fixed;inset:0;z-index:200;background:rgba(3,6,10,.68);backdrop-filter:blur(6px);
+  display:grid;place-items:center;padding:24px;animation:fadeIn .2s ease both;
+}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{
+  width:min(560px,100%);max-height:88vh;overflow:auto;border-radius:16px;padding:18px;
+  border:1px solid rgba(255,255,255,.11);background:linear-gradient(170deg,#0f1823,#0a1019);
+  box-shadow:0 40px 120px -30px #000;animation:modalIn .28s cubic-bezier(.2,.9,.3,1.15) both;
+}
+@keyframes modalIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+.modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.modal-head h2{margin:0 0 3px;font-size:16px;letter-spacing:-.01em}
+.modal-head p{font-size:10px;color:var(--muted)}
+.modal-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;padding-top:12px;border-top:1px solid var(--line2)}
+.x-btn{width:26px;height:26px;border-radius:6px;border:1px solid transparent;background:transparent;color:#7f92a7;cursor:pointer;display:grid;place-items:center}
+.x-btn:hover{background:rgba(255,255,255,.05);color:#dce9f6}
+.drawer-back{position:fixed;inset:0;z-index:190;background:rgba(3,6,10,.5);backdrop-filter:blur(2px);animation:fadeIn .2s}
+.drawer{
+  position:fixed;right:0;top:0;bottom:0;width:min(370px,92vw);z-index:191;
+  background:#0a1119;border-left:1px solid rgba(255,255,255,.1);padding:18px;overflow:auto;
+  animation:drawerIn .28s cubic-bezier(.2,.9,.3,1.05) both;box-shadow:-30px 0 80px -30px #000;
+}
+@keyframes drawerIn{from{transform:translateX(40px);opacity:.4}to{transform:none;opacity:1}}
+.drawer h3{margin:0 0 2px;font-size:15px}
+.drawer .drawer-sub{font-size:10px;color:var(--dim);margin-bottom:14px}
+.drawer-section{border-top:1px solid var(--line2);padding:12px 0}
+.detail-line{display:flex;justify-content:space-between;font-size:10px;padding:4px 0;color:var(--dim)}
+.detail-line b{color:#cfdde9;font-weight:600;font-size:10px}
+.drawer-actions{display:flex;flex-direction:column;gap:7px;margin-top:6px}
+
+/* intro */
+.intro{
+  position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:26px;
+  background:
+    radial-gradient(900px 500px at 50% 0%,rgba(var(--a),.12),transparent 62%),
+    radial-gradient(600px 400px at 90% 100%,rgba(52,211,153,.05),transparent 60%),#05090f;
+  animation:fadeIn .3s ease both;overflow:auto;
+}
+.intro.out{animation:introOut .35s ease forwards}
+@keyframes introOut{to{opacity:0;visibility:hidden}}
+.intro-card{width:min(760px,100%);text-align:center;padding:10px}
+.intro-logo{display:inline-grid;place-items:center;margin-bottom:18px}
+.intro h1{font-size:clamp(26px,4vw,38px);line-height:1.1;letter-spacing:-.035em;margin:0 0 10px;font-weight:650}
+.intro h1 span{background:linear-gradient(100deg,var(--accent),#dceeff 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.intro .lead{font-size:13px;color:#9fb0c4;max-width:560px;margin:0 auto 20px;line-height:1.6}
+.intro-bullets{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:left;margin:0 auto 22px;max-width:680px}
+.intro-bullet{
+  border:1px solid var(--line);border-radius:11px;padding:11px 12px;background:rgba(255,255,255,.022);
+}
+.intro-bullet .i{width:16px;height:16px;color:var(--accent);margin-bottom:7px}
+.intro-bullet b{display:block;font-size:10.5px;margin-bottom:2px}
+.intro-bullet p{font-size:9.5px;color:var(--dim);line-height:1.45}
+.intro-cta{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap}
+.intro-note{margin-top:16px;font-size:9px;color:#4d5f73;letter-spacing:.03em}
+.intro-note a{color:#6f8ba5}
+.intro .btn.primary{height:38px;padding:0 18px;font-size:12px}
+.intro .btn{height:38px;padding:0 16px;font-size:11.5px}
+
+/* demo dock */
+.dock{
+  position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:120;
+  display:flex;align-items:center;gap:5px;padding:5px;border-radius:11px;
+  border:1px solid rgba(255,255,255,.11);background:rgba(10,16,24,.86);backdrop-filter:blur(16px);
+  box-shadow:0 18px 50px -16px rgba(0,0,0,.95);
+}
+.dock-badge{
+  font-size:7px;font-weight:800;letter-spacing:.14em;color:var(--accent);padding:0 7px;
+  border-right:1px solid var(--line2);height:22px;display:flex;align-items:center;
+}
+.dock button{
+  display:inline-flex;align-items:center;gap:5px;height:27px;padding:0 9px;border-radius:7px;
+  border:0;background:transparent;color:#9fb1c5;font-size:10px;font-weight:600;cursor:pointer;
+}
+.dock button:hover{background:rgba(var(--a),.12);color:#e6f2ff}
+.dock button .i{width:12px;height:12px}
+.dock button.tour{color:#dcecff;background:rgba(var(--a),.13)}
+
+/* tour */
+.tour-veil{position:fixed;inset:0;z-index:150;pointer-events:none}
+.tour-hole{
+  position:absolute;border-radius:12px;border:1px solid rgba(var(--a),.8);
+  box-shadow:0 0 0 9999px rgba(4,8,14,.76),0 0 0 4px rgba(var(--a),.12);
+  transition:all .35s cubic-bezier(.3,.8,.3,1);pointer-events:none;
+}
+.tour-card{
+  position:absolute;width:308px;z-index:152;padding:14px;border-radius:12px;
+  border:1px solid rgba(var(--a),.35);background:linear-gradient(170deg,#101a26,#0a1119);
+  box-shadow:0 24px 70px -18px #000;pointer-events:auto;
+  animation:modalIn .28s ease both;
+}
+.tour-card .step-count{font-family:var(--mono);font-size:8px;letter-spacing:.1em;color:var(--accent);margin-bottom:5px}
+.tour-card h3{margin:0 0 5px;font-size:13px}
+.tour-card p{font-size:10px;color:#96a8bb;line-height:1.55}
+.tour-card .tour-foot{display:flex;align-items:center;gap:6px;margin-top:12px}
+.tour-card .tour-foot .spacer{flex:1}
+.tour-dots{display:flex;gap:4px}
+.tour-dots i{width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,.18)}
+.tour-dots i.on{background:var(--accent);box-shadow:0 0 6px rgba(var(--a),.8)}
+
+/* misc */
+.spin{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.boot-error{position:fixed;left:0;right:0;bottom:0;z-index:999;background:#3b0d16;color:#ffdbe1;padding:10px;font:11px var(--mono);white-space:pre-wrap}
+
+@media (max-width:1240px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .ov-grid,.live-grid,.doors-grid,.cam-grid,.audit-grid,.settings-grid{grid-template-columns:1fr}
+  .door-cards{grid-template-columns:1fr 1fr}
+  .people{grid-template-columns:repeat(2,1fr)}
+  .tiles{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:980px){
+  .app{grid-template-columns:72px minmax(0,1fr)}
+  .brand strong,.brand small,.node-status,.nav-label,.nav-item span,.nav-item em,.side-bottom .engine-card,.wl-chip b,.wl-chip small,.enroll-btn span,.version{display:none}
+  .brand{justify-content:center;padding:2px 0 14px}
+  .nav-item{justify-content:center;padding:9px}
+  .nav-item.active::before{left:-12px}
+  .enroll-btn{justify-content:center;padding:0}
+  .wl-chip{justify-content:center;padding:8px}
+  .side-bottom .wl-chip small{display:none}
+  .page-head{flex-direction:column;align-items:flex-start;gap:10px}
+  .view{padding:16px 14px 100px}
+  .people{grid-template-columns:1fr}
+  .intro-bullets{grid-template-columns:1fr}
+}
+@media (max-width:720px){
+  .door-cards,.live-bottom,.field-row{grid-template-columns:1fr}
+  .chart-foot{grid-template-columns:1fr 1fr;gap:10px}
+  .top-user div{display:none}
+  .dock button span{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="logo" id="logoMark"></span>
+      <div><strong data-brand-short>AEGIS</strong><small>ACCESS CONTROL</small></div>
+    </div>
+    <div class="node-status">
+      <span class="dot green live"></span>
+      <div><b>Kiosk online</b><small>HQ &middot; Main entrance</small></div>
+    </div>
+    <nav id="nav">
+      <p class="nav-label">Operations</p>
+      <button class="nav-item" data-route="overview"></button>
+      <button class="nav-item" data-route="live"></button>
+      <button class="nav-item" data-route="doors"></button>
+      <button class="nav-item" data-route="cameras"></button>
+      <p class="nav-label">Identity &amp; oversight</p>
+      <button class="nav-item" data-route="directory"></button>
+      <button class="nav-item" data-route="audit"></button>
+      <button class="nav-item" data-route="settings"></button>
+    </nav>
+    <button class="enroll-btn" data-action="enroll"></button>
+    <div class="side-bottom">
+      <div class="engine-card">
+        <div class="engine-row"><span class="dot green"></span><b>Engine ready</b></div>
+        <p>Local inference &middot; WebGL</p>
+        <div class="engine-bar"><i></i></div>
+        <small>12.4 MB models &middot; offline</small>
+      </div>
+      <button class="wl-chip" data-action="rebrand">
+        <span id="wlIcon"></span>
+        <span><b>White-label preview</b><small>Rebrand the whole app</small></span>
+      </button>
+      <div class="version">v1.7.0 &middot; DESKTOP</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="crumb"><span id="crumbRoot">Operations /</span><b id="crumbTitle">Overview</b></div>
+      <div class="top-actions">
+        <span class="pill live"><span class="dot green live"></span> LIVE DEMO</span>
+        <button class="icon-btn" data-action="tour" title="Guided tour" id="tourBtn"></button>
+        <button class="icon-btn bell" title="Alerts" data-action="alerts"></button>
+        <div class="top-user">
+          <span class="avatar sm purple">AM</span>
+          <div><b>Alex Morgan</b><small>Administrator</small></div>
+        </div>
+      </div>
+    </header>
+    <div class="view" id="view"></div>
+  </main>
+</div>
+
+<div class="dock">
+  <span class="dock-badge">DEMO</span>
+  <button class="tour" data-action="tour"><span class="di"></span><span>Guided tour</span></button>
+  <button data-action="rebrand"><span class="di"></span><span>Rebrand</span></button>
+  <button data-action="reset"><span class="di"></span><span>Restart</span></button>
+</div>
+
+<div class="toasts" id="toasts"></div>
+<div id="overlayRoot"></div>
+
+<script>
+(() => {
+"use strict";
+
+/* ------------------------------------------------------------------ */
+/* Icons                                                               */
+/* ------------------------------------------------------------------ */
+const ICONS = {
+  grid:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.4"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.4"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.4"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.4"/>',
+  eye:'<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/>',
+  door:'<path d="M5 21V4a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v17M3 21h18M13 12h.01"/>',
+  camera:'<rect x="3" y="7" width="13" height="10" rx="2"/><path d="m16 10 5-2v8l-5-2M7 7V5h5v2"/>',
+  user:'<circle cx="12" cy="8" r="3.2"/><path d="M5 21c.6-4 3.4-6 7-6s6.4 2 7 6"/>',
+  users:'<circle cx="9" cy="8" r="3"/><path d="M2.5 20c.5-3.6 3-5.5 6.5-5.5s6 1.9 6.5 5.5"/><path d="M16 5.5a3 3 0 0 1 0 5.8M18 20c-.2-2.2-.8-3.9-2-5"/>',
+  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a8 8 0 0 0 .1-6l-2 .3a6 6 0 0 0-1.5-1.5l.3-2a8 8 0 0 0-6-.1l-.3 2A6 6 0 0 0 8.5 9.2l-2-.3a8 8 0 0 0 0 6l2-.3a6 6 0 0 0 1.5 1.5l-.3 2a8 8 0 0 0 6 .1l.3-2a6 6 0 0 0 1.5-1.5Z"/>',
+  shield:'<path d="M12 3 5 6v5.5c0 4.3 2.9 8.1 7 9.5 4.1-1.4 7-5.2 7-9.5V6l-7-3Z"/><path d="m9 12 2 2 4-4"/>',
+  key:'<circle cx="8" cy="8" r="3.2"/><path d="m10.5 10.5 8 8M15 15l2-2M17.5 17.5l2-2"/>',
+  bell:'<path d="M18 9a6 6 0 1 0-12 0c0 5-2 5-2 7h16c0-2-2-2-2-7M10 20h4"/>',
+  search:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>',
+  arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+  check:'<path d="m5 12 4.5 4.5L19 7"/>',
+  alert:'<path d="M12 3.5 2.8 20h18.4L12 3.5Z"/><path d="M12 9v5M12 17.5h.01"/>',
+  server:'<rect x="3.5" y="4" width="17" height="6" rx="1.7"/><rect x="3.5" y="14" width="17" height="6" rx="1.7"/><path d="M7 7h.01M7 17h.01M11 7h6M11 17h6"/>',
+  lock:'<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v2"/>',
+  unlock:'<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 7.7-1.4M12 14v2"/>',
+  clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  refresh:'<path d="M20 11a8 8 0 1 0-2.3 6.7M20 5v6h-6"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  download:'<path d="M12 3v11M7.5 10 12 14.5 16.5 10M4 20h16"/>',
+  dots:'<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>',
+  wifi:'<path d="M2 8.5a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16.5a5 5 0 0 1 6 0M12 20h.01"/>',
+  face:'<circle cx="12" cy="12" r="8.5"/><path d="M9 10h.01M15 10h.01M8.5 14c1 1.4 2.2 2 3.5 2s2.5-.6 3.5-2"/>',
+  map:'<path d="M9 4 3.5 6.2v13.3L9 17.3l6 2.2 5.5-2.2V4L15 6.2 9 4Z"/><path d="M9 4v13.3M15 6.2v13.3"/>',
+  x:'<path d="M6 6l12 12M18 6 6 18"/>',
+  play:'<path d="M8 5.5v13l10-6.5-10-6.5Z"/>',
+  pause:'<path d="M9 5v14M15 5v14"/>',
+  trash:'<path d="M4 7h16M9 7V5h6v2M6.5 7l.8 13h9.4l.8-13M10 11v5M14 11v5"/>',
+  edit:'<path d="M4 20h4L20 8l-4-4L4 16v4ZM14.5 5.5l4 4"/>',
+  layers:'<path d="m12 3 9 5-9 5-9-5 9-5ZM3 13l9 5 9-5M3 17l9 5 9-5"/>',
+  spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/>',
+  download2:'<path d="M4 15v4h16v-4M12 4v11M8 11l4 4 4-4"/>',
+  bolt:'<path d="M13 2 4.5 13.5H11l-1 8.5L18.5 10H12l1-8Z"/>',
+};
+const icon = (n, cls='') => `<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||''}</svg>`;
+const LOGO = `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8 50 15v14c0 10.8-7.2 20.1-18 23.6C21.2 49.1 14 39.8 14 29V15l18-7Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><path d="M24 40 32 21l8 19M27.2 33h9.6" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+/* ------------------------------------------------------------------ */
+/* Helpers                                                             */
+/* ------------------------------------------------------------------ */
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => Number(n).toLocaleString('en-US');
+const avatar = (i, tone='blue', cls='') => `<span class="avatar ${tone} ${cls}">${esc(i)}</span>`;
+const now = () => Date.now();
+const clock = ts => new Date(ts).toTimeString().slice(0,8);
+const rel = ts => { const s = Math.floor((now()-ts)/1000); if (s < 45) return 'Just now'; if (s < 3600) return Math.floor(s/60)+'m ago'; return Math.floor(s/3600)+'h ago'; };
+const fakeHash = () => (Math.random().toString(36).slice(2,6) + '.' + Math.random().toString(36).slice(2,6));
+const wait = (ms) => new Promise(r => setTimeout(r, ms));
+
+const TOAST_ICONS = { ok:'check', bad:'alert', info:'shield' };
+function toast(title, sub='', tone='ok'){
+  const el = document.createElement('div');
+  el.className = 'toast ' + tone;
+  el.innerHTML = `<span class="ti">${icon(TOAST_ICONS[tone]||'check')}</span><div><b>${esc(title)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div>`;
+  $('#toasts').appendChild(el);
+  setTimeout(() => { el.classList.add('out'); setTimeout(()=>el.remove(), 260); }, 3400);
+}
+
+/* ------------------------------------------------------------------ */
+/* Data                                                                */
+/* ------------------------------------------------------------------ */
+const PEOPLE_TONES = { 'Maya Chen':'blue','Noah Brooks':'purple','Lena Ortiz':'pink','Marcus Reed':'green','Priya Shah':'amber','Elias Ward':'blue','Sofia Kim':'purple','Daniel Park':'green','Amara Okafor':'pink' };
+const toneFor = n => PEOPLE_TONES[n] || 'blue';
+
+const seedIdentities = [
+  { id:'EMP-1042', name:'Maya Chen', role:'Employee', dept:'Engineering', enrolled:'Jan 12, 2026', valid:'', status:'Active', distance:0.31, liveness:'Eye blink' },
+  { id:'EMP-1088', name:'Noah Brooks', role:'Employee', dept:'Operations', enrolled:'Feb 03, 2026', valid:'Until 2026-12-31', status:'Active', distance:0.34, liveness:'Head turn' },
+  { id:'EMP-1121', name:'Lena Ortiz', role:'Contractor', dept:'Engineering', enrolled:'Feb 18, 2026', valid:'', status:'Active', distance:0.36, liveness:'Eye blink' },
+  { id:'EMP-1140', name:'Marcus Reed', role:'Employee', dept:'Finance', enrolled:'Mar 02, 2026', valid:'', status:'Active', distance:0.38, liveness:'Head turn' },
+  { id:'VIS-2041', name:'Priya Shah', role:'Visitor', dept:'Visitors', enrolled:'Mar 05, 2026', valid:'Until 2026-03-09', status:'Expiring', distance:0.41, liveness:'Eye blink' },
+  { id:'EMP-1177', name:'Elias Ward', role:'Employee', dept:'Operations', enrolled:'Mar 09, 2026', valid:'', status:'Active', distance:0.33, liveness:'Eye blink' },
+  { id:'EMP-1190', name:'Sofia Kim', role:'Employee', dept:'Engineering', enrolled:'Mar 11, 2026', valid:'', status:'Active', distance:0.29, liveness:'Head turn' },
+  { id:'EMP-1204', name:'Daniel Park', role:'Contractor', dept:'Operations', enrolled:'Mar 14, 2026', valid:'Until 2026-09-30', status:'Active', distance:0.37, liveness:'Eye blink' },
+  { id:'VIS-2077', name:'Amara Okafor', role:'Visitor', dept:'Visitors', enrolled:'Mar 16, 2026', valid:'Until 2026-03-20', status:'Expiring', distance:0.40, liveness:'Eye blink' },
+];
+
+const seedEvents = [
+  { name:'Maya Chen', door:'Main entrance', result:'Granted', conf:'98%', liveness:'Eye blink', secs:120 },
+  { name:'Noah Brooks', door:'Loading dock', result:'Granted', conf:'95%', liveness:'Head turn', secs:252 },
+  { name:'Unknown subject', door:'Server room', result:'Denied', conf:'41%', liveness:'—', secs:400 },
+  { name:'Lena Ortiz', door:'Main entrance', result:'Granted', conf:'97%', liveness:'Eye blink', secs:660 },
+  { name:'Priya Shah', door:'Main entrance', result:'Denied', conf:'93%', liveness:'Eye blink', secs:985 },
+  { name:'Marcus Reed', door:'Server room', result:'Granted', conf:'96%', liveness:'Head turn', secs:1240 },
+  { name:'Alex Morgan', door:'Admin console', result:'Admin', conf:'—', liveness:'—', secs:1520 },
+  { name:'Sofia Kim', door:'Main entrance', result:'Granted', conf:'99%', liveness:'Eye blink', secs:1900 },
+];
+
+const seedDoors = [
+  { id:'main', name:'Main entrance', loc:'Lobby', controller:'AXIS A1210', port:'Port 1 · 5s unlock', schedule:'Business hours', roles:['Employee','Contractor'], depts:['Engineering','Operations'], state:'Enabled', tone:'green', unlocks:312, latency:'18ms', last:'2m ago' },
+  { id:'server', name:'Server room', loc:'Level 2', controller:'AXIS A1601', port:'Port 2 · 8s unlock', schedule:'Business hours', roles:['Employee'], depts:['Engineering'], state:'Two-person', tone:'amber', unlocks:86, latency:'22ms', last:'6m ago' },
+  { id:'dock', name:'Loading dock', loc:'Rear', controller:'HTTP relay', port:'Port 1 · 4s unlock', schedule:'24/7', roles:['Employee','Contractor'], depts:['Operations'], state:'Anti-passback', tone:'blue', unlocks:88, latency:'31ms', last:'8m ago' },
+];
+
+const S = {
+  route: 'overview',
+  threshold: 0.50,
+  brand: { id:'aegis', short:'AEGIS', full:'Aegis Access', accent:'#60b3fa', accent2:'#2578eb', rgb:'96,179,250' },
+  identities: seedIdentities.map(x => ({...x})),
+  doors: seedDoors.map(x => ({...x})),
+  events: seedEvents.map((e,i) => ({
+    id: 'ev'+(i+1), ts: now() - e.secs*1000, name: e.name, door: e.door, result: e.result,
+    conf: e.conf, liveness: e.liveness, hash: fakeHash(), tone: e.result==='Granted'?'green':e.result==='Denied'?'red':'purple'
+  })),
+  live: { runId:0, timers:[], paused:false, phase:'idle', subject:null },
+  dirQuery:'',
+  dirFilter:'All roles',
+  auditFilter:'All',
+  tour: { active:false, step:0, handler:null, navigating:false },
+  settings: null,
+  newPersonId: null,
+};
+
+const BRANDS = [
+  { id:'aegis', short:'AEGIS', full:'Aegis Access', accent:'#60b3fa', accent2:'#2578eb', rgb:'96,179,250', label:'Aegis Access', sub:'Ocean blue · default' },
+  { id:'meridian', short:'MERIDIAN', full:'Meridian Secure', accent:'#2dd4bf', accent2:'#0d9488', rgb:'45,212,191', label:'Meridian Secure', sub:'Teal · integrator edition' },
+  { id:'vanguard', short:'VANGUARD', full:'Vanguard Entry', accent:'#fb923c', accent2:'#ea580c', rgb:'251,146,60', label:'Vanguard Entry', sub:'Ember · enterprise' },
+  { id:'sentinel', short:'SENTINEL', full:'Sentinel Entry', accent:'#a78bfa', accent2:'#7c3aed', rgb:'167,139,250', label:'Sentinel Entry', sub:'Violet · managed service' },
+];
+
+const NAV = [
+  ['overview','grid','Overview'],
+  ['live','eye','Live verification'],
+  ['doors','door','Doors & rules'],
+  ['cameras','camera','Camera gateway'],
+  ['directory','users','Identity directory'],
+  ['audit','chart','Audit & analytics'],
+  ['settings','settings','System settings'],
+];
+const CRUMBS = {
+  overview:['Operations /','Overview'], live:['Access control /','Live verification'], doors:['Access control /','Doors & rules'],
+  cameras:['Access control /','Camera gateway'], directory:['Identity /','Identity directory'], audit:['Oversight /','Audit & analytics'],
+  settings:['Administration /','System settings'],
+};
+
+/* ------------------------------------------------------------------ */
+/* Shared fragments                                                    */
+/* ------------------------------------------------------------------ */
+function personRow(p, size='') {
+  return `<div class="person-row">${avatar(p.initials || p.name.split(' ').map(x=>x[0]).join('').slice(0,2), toneFor(p.name), size)}<div><b>${esc(p.name)}</b><p>${esc(p.id)} &middot; ${esc(p.role)} &middot; ${esc(p.dept)}</p></div></div>`;
+}
+function pageHead(eyebrow, title, sub, actions='') {
+  return `<div class="page-head"><div><p class="eyebrow">${eyebrow}</p><h1>${title}</h1><p class="sub">${sub}</p></div><div class="head-actions">${actions}</div></div>`;
+}
+function kpi(label, value, delta, w, tone='', ic='chart') {
+  const numeric = /^[\d,]+$/.test(value);
+  return `<div class="kpi"><div class="kpi-top"><span>${label}</span>${icon(ic)}</div><b ${numeric?`data-count="${value}"`:''}>${numeric?0:value}</b><p class="delta ${tone}">${delta}</p>
+  <svg class="spark" viewBox="0 0 160 26" preserveAspectRatio="none"><path d="M0 22 C14 20 20 12 32 15 S52 8 64 12 S84 5 98 9 S118 3 132 6 S152 2 160 4"/></svg></div>`;
+}
+function countUp(el){
+  const target = Number(String(el.dataset.count).replace(/[^0-9.]/g,''));
+  if (!target) return;
+  const dur = 650, t0 = performance.now();
+  const step = t => {
+    const p = Math.min(1,(t-t0)/dur), e = 1-Math.pow(1-p,3);
+    el.textContent = fmt(Math.round(target*e));
+    if (p<1 && el.isConnected) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+/* ------------------------------------------------------------------ */
+/* Views                                                               */
+/* ------------------------------------------------------------------ */
+const views = {};
+
+/* ---------------------------- Overview ---------------------------- */
+views.overview = () => {
+  const granted = S.events.filter(e=>e.result==='Granted').length;
+  return `
+  ${pageHead('ACCESS CONTROL', 'Operations overview',
+    'Door health, device status, and access activity across every enrolled site.',
+    `<span class="pill online"><span class="dot green live"></span> LIVE &middot; ${new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</span>
+     <button class="btn small ghost" data-action="export">${icon('download')} Export report</button>`)}
+  <div class="kpis">
+    ${kpi('ACCESS EVENTS TODAY','486','+ 8.2% vs yesterday','', '', 'eye')}
+    ${kpi('ACTIVE IDENTITIES','1284','+ 12 this week','', '', 'users')}
+    ${kpi('DOORS ONLINE','38','38 of 38 controllers','', '', 'door')}
+    ${kpi('AVG DECISION','0.42s','Local inference · 18 ms','', 'green', 'bolt')}
+  </div>
+  <div class="ov-grid">
+    <div class="stack">
+      <div class="panel chart-card">
+        <div class="panel-head"><span>${icon('chart')} Access events &middot; last 7 days</span>
+          <div class="legend"><span><i class="g"></i>Granted</span><span><i class="d"></i>Denied</span></div></div>
+        <div class="chart">
+          <div class="grid"><i></i><i></i><i></i><i></i></div>
+          <svg viewBox="0 0 760 170" preserveAspectRatio="none" aria-hidden="true">
+            <defs><linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(96,179,250,.32)"/><stop offset="1" stop-color="rgba(96,179,250,0)"/></linearGradient></defs>
+            <path class="area" d="M0 120 C40 110 70 90 110 96 S170 70 210 80 S280 50 330 62 S400 38 450 48 S520 24 570 34 S650 12 700 20 S740 14 760 12 L760 170 L0 170 Z"/>
+            <path class="line" d="M0 120 C40 110 70 90 110 96 S170 70 210 80 S280 50 330 62 S400 38 450 48 S520 24 570 34 S650 12 700 20 S740 14 760 12"/>
+            <path class="line denied" d="M0 160 C60 156 110 150 170 154 S260 146 320 150 S420 142 480 147 S580 140 640 143 S720 137 760 139"/>
+          </svg>
+          <div class="labels"><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span></div>
+        </div>
+        <div class="chart-foot">
+          <div><span>GRANTED</span><b>3,182</b></div><div><span>DENIED</span><b>164</b></div>
+          <div><span>PEAK DAY</span><b>Saturday</b></div><div><span>AVG / DAY</span><b>478</b></div>
+        </div>
+      </div>
+      <div class="wl-band">
+        <span>${icon('layers')}</span>
+        <div><b>This is a white-label platform</b><p>App ID, installer, license keys, update feed, accent, and sales site all follow one brand config.</p></div>
+        <div class="swatches"><i style="background:#60b3fa"></i><i style="background:#2dd4bf"></i><i style="background:#fb923c"></i><i style="background:#a78bfa"></i></div>
+        <button class="btn small primary" data-action="rebrand">Rebrand this app ${icon('arrow')}</button>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="panel">
+        <div class="panel-head"><span>${icon('eye')} Live activity</span><span class="pill online"><span class="dot green live"></span>STREAMING</span></div>
+        <div class="feedlist" id="overviewFeed">${S.events.slice(0,5).map(feedRow).join('')}</div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><span>${icon('server')} Site health</span><span class="green">98.2%</span></div>
+        ${[['HQ Floor 2','8 kiosks · 12 doors','98.6%','green'],['Warehouse','12 kiosks · 18 doors','97.2%','green'],['Lab','6 kiosks · 5 doors','94.8%','amber'],['Annex','8 kiosks · 3 doors','99.1%','green']]
+          .map(([n,d,p,t]) => `<div class="site-row"><span class="dot ${t}"></span><div><b>${n}</b><small>${d}</small></div><em class="${t}">${p}</em></div>`).join('')}
+      </div>
+      <div class="panel license-card">
+        <div class="panel-head"><span>${icon('key')} License usage</span><span class="pill success">PRO</span></div>
+        <div class="license-row"><span>Kiosks</span><b>34 / 48</b></div><div class="license-bar"><i style="--w:71%"></i></div>
+        <div class="license-row"><span>Doors</span><b>38 / 48</b></div><div class="license-bar"><i style="--w:79%"></i></div>
+        <div class="license-row"><span>Camera streams</span><b>18 / 32</b></div><div class="license-bar"><i style="--w:56%"></i></div>
+        <p>Licensed through Nov 2027 &middot; offline ECDSA</p>
+      </div>
+    </div>
+  </div>`;
+};
+function feedRow(e){
+  return `<div class="feed-row">${e.result==='Denied'?`<span class="avatar xs red">?</span>`:avatar(e.name.split(' ').map(x=>x[0]).join('').slice(0,2), toneFor(e.name), 'xs')}
+    <div><b>${esc(e.name)}</b><small>${esc(e.door)} &middot; ${rel(e.ts)}</small></div>
+    <span class="res ${e.result==='Granted'?'green':e.result==='Denied'?'red':'purple'}">${e.result==='Granted'?'GRANTED':e.result==='Denied'?'DENIED':'ADMIN'}<small>${e.conf}</small></span></div>`;
+}
+
+/* ---------------------------- Live ---------------------------- */
+views.live = () => `
+  ${pageHead('ACCESS CONTROL','Live verification',
+    'Walk up, complete a liveness check, and receive a local 1-to-many biometric decision in under a second.',
+    `<button class="threshold-chip" data-action="settings-jump">${icon('settings')} Threshold <b id="threshChip">${S.threshold.toFixed(2)}</b></button>
+     <span class="pill success">ENGINE READY</span>`)}
+  <div class="live-grid">
+    <div>
+      <div class="camera-card" id="cameraCard">
+        <div class="camera-head"><span class="pill online"><span class="dot green live"></span> CAMERA LIVE</span>
+          <span class="mono">1920&times;1080 &middot; 24 FPS</span><span class="mono right">INFERENCE 18ms</span></div>
+        <div class="stage" id="stage">
+          <div class="feed">
+            <div class="feed-wall"></div><div class="feed-door"></div><div class="feed-pool"></div>
+            <div class="subject" id="subject">${PERSON_SVG}</div>
+            <div class="feed-grain"></div><div class="feed-scan"></div><div class="feed-vignette"></div>
+          </div>
+          <div class="bbox"><em></em><em></em><em></em><em></em>
+            <i style="left:34%;top:34%"></i><i style="left:66%;top:34%"></i><i style="left:50%;top:50%"></i><i style="left:42%;top:66%"></i><i style="left:58%;top:66%"></i>
+          </div>
+          <div class="guide"><i></i><i></i><i></i><i></i><span class="scanbeam"></span></div>
+          <div class="hud left"><span id="hudSubjects">STANDBY</span><span id="hudLock">SUBJECT LOCK</span></div>
+          <div class="hud right"><span id="hudLive">AWAITING LIVENESS</span><span id="hudQuality">QUALITY &mdash;</span></div>
+          <div class="stage-badge" id="stageBadge">SCANNING</div>
+          <div class="cam-foot"><span>${icon('eye')} <b id="camHint">Waiting for a subject</b></span><span id="camHint2">Align within the guide</span></div>
+        </div>
+        <div class="live-steps" id="liveSteps">
+          ${[['1','SUBJECT','Detect face'],['2','LIVENESS','Blink check'],['3','MATCH','Encrypted template'],['4','DOOR','Release']]
+            .map(([n,l,v]) => `<div class="step" data-step="${n}"><span><i class="num">${n}</i>${l}</span><b>${v}</b></div>`).join('')}
+        </div>
+        <div class="sim-bar">
+          <span class="label">DEMO</span>
+          <button class="sim-btn" data-action="sim-known">${icon('user')} Next person</button>
+          <button class="sim-btn" data-action="sim-unknown">${icon('alert')} Unknown subject</button>
+          <button class="sim-btn" data-action="sim-attack">${icon('camera')} Spoof attempt</button>
+          <span class="spacer"></span>
+          <button class="sim-btn" data-action="sim-pause" id="pauseBtn">${icon('pause')} Pause</button>
+        </div>
+      </div>
+      <div class="live-bottom">
+        <div class="panel">
+          <div class="panel-head"><span>${icon('eye')} Liveness challenge</span><span id="livenessState" class="green">IDLE</span></div>
+          <div class="liveness-ring">
+            <div class="ring" id="liveRing" style="--p:0"><div><b id="liveRingVal">0%</b><small>complete</small></div></div>
+            <div><b id="livenessTitle">Awaiting subject</b><p id="livenessCopy">A blink or head turn confirms a live person, not a photo.</p></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><span>${icon('face')} Frame quality</span><span class="green">GOOD</span></div>
+          <div class="quality-grid">
+            <div><span>Lighting</span><b class="green">Good</b></div><div><span>Focus</span><b class="green">Good</b></div>
+            <div><span>Framing</span><b class="green">Good</b></div><div><span>Face size</span><b class="green">Good</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="result-card" id="resultCard" data-state="idle">
+        <div class="result-head"><span>${icon('shield')} VERIFICATION RESULT</span><span class="pill" id="resultPill">WAITING</span></div>
+        <div id="resultBody">
+          <div class="person-row">${avatar('··','blue')}<div><b>No subject</b><p>Stand in front of the camera to begin</p></div><div class="conf-ring" id="confRing" style="--p:0"><b id="confVal">0</b><small>%</small></div></div>
+          <div class="verdict"><b>Awaiting verification</b><p>The local engine will match against 1,284 encrypted templates.</p></div>
+          <div class="result-grid">
+            <div><span>DISTANCE</span><b id="mDistance">&mdash;</b></div><div><span>THRESHOLD</span><b id="mThreshold">${S.threshold.toFixed(2)}</b></div>
+            <div><span>LIVENESS</span><b id="mLiveness">&mdash;</b></div><div><span>QUALITY</span><b id="mQuality">&mdash;</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel recent">
+        <div class="panel-head"><span>${icon('clock')} Recent activity</span><span class="mono">TODAY</span></div>
+        <div class="feedlist" id="liveFeed">${S.events.slice(0,4).map(feedRow).join('')}</div>
+      </div>
+      <div class="privacy-note">${icon('lock')} Encrypted template comparison &middot; no image retention &middot; decisions never leave this kiosk</div>
+    </div>
+  </div>`;
+
+const PERSON_SVG = `
+<svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <radialGradient id="headG" cx="40%" cy="30%" r="78%">
+      <stop offset="0" stop-color="#6d8499"/><stop offset=".45" stop-color="#40546a"/><stop offset="1" stop-color="#182431"/>
+    </radialGradient>
+    <linearGradient id="bodyG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#243345"/><stop offset="1" stop-color="#0a1119"/>
+    </linearGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="9"/></filter>
+    <filter id="soft2"><feGaussianBlur stdDeviation="3"/></filter>
+  </defs>
+  <path d="M92 400 C104 322 178 274 250 260 L390 260 C462 274 536 322 548 400 Z" fill="url(#bodyG)"/>
+  <path d="M250 262 C268 288 282 300 320 300 C358 300 372 288 390 262 L390 240 L250 240 Z" fill="#101b26"/>
+  <path d="M262 178 C262 118 286 88 320 88 C354 88 378 118 378 178 L378 196 C378 238 352 262 320 262 C288 262 262 238 262 196 Z" fill="url(#headG)"/>
+  <ellipse cx="296" cy="168" rx="30" ry="44" fill="#94adc1" opacity=".14" filter="url(#soft2)"/>
+  <ellipse cx="350" cy="190" rx="26" ry="34" fill="#0a1119" opacity=".34" filter="url(#soft)"/>
+  <path d="M260 156 C256 98 284 70 320 70 C356 70 384 98 380 156 C370 118 352 102 320 102 C288 102 270 118 260 156 Z" fill="#0a1219" opacity=".8"/>
+  <path d="M264 160 C264 108 288 82 320 82 C350 82 374 104 377 146" fill="none" stroke="#a9c6db" stroke-width="2.4" opacity=".28" filter="url(#soft2)"/>
+  <path d="M258 190 C276 214 296 226 320 226 C344 226 364 214 382 190" fill="none" stroke="#0a141d" stroke-width="3" opacity=".22" filter="url(#soft2)"/>
+  <path d="M266 150 C284 138 300 136 316 142" fill="none" stroke="#8fa9bd" stroke-width="1.4" opacity=".12" filter="url(#soft2)"/>
+  <path d="M332 142 C348 137 362 139 374 150" fill="none" stroke="#7c94a8" stroke-width="1.2" opacity=".1" filter="url(#soft2)"/>
+  <path d="M318 158 C314 174 315 180 322 183" fill="none" stroke="#6e8699" stroke-width="1.6" opacity=".14" filter="url(#soft2)"/>
+  <path d="M248 400 C252 336 276 302 302 288" fill="none" stroke="#3d5165" stroke-width="1.2" opacity=".18"/>
+  <path d="M548 330 C470 300 410 292 390 288" fill="none" stroke="#8ba7bd" stroke-width="1" opacity=".1"/>
+</svg>`;
+
+/* ---------------------------- Doors ---------------------------- */
+views.doors = () => `
+  ${pageHead('ACCESS CONTROL','Doors & rules',
+    'Controller health, schedules, role and department ACLs, anti-passback, and two-person enforcement.',
+    `<button class="btn small ghost" data-action="test-controllers">${icon('refresh')} Test controllers</button>
+     <button class="btn small primary" data-action="add-door">${icon('plus')} Add door</button>`)}
+  <div class="tiles">
+    <div class="tile"><span>DOORS</span><b>${S.doors.length}</b><em>${S.doors.filter(d=>d.state!=='Disabled').length} enabled</em></div>
+    <div class="tile"><span>CONTROLLERS</span><b>3</b><em class="green">All online</em></div>
+    <div class="tile"><span>UNLOCKS TODAY</span><b id="unlockTotal">486</b><em>461 granted</em></div>
+    <div class="tile"><span>POLICY BLOCKS</span><b>7</b><em class="amber">2 anti-passback</em></div>
+  </div>
+  <div class="doors-grid">
+    <div class="stack">
+      <div class="door-cards" id="doorGrid">
+        ${S.doors.map(doorCard).join('')}
+      </div>
+      <div class="panel">
+        <div class="panel-head"><span>${icon('shield')} Door policy</span><span class="pill blue">EVALUATED LOCALLY</span></div>
+        <div class="policy-item"><div><b>Anti-passback</b><p>Reject a repeat grant for the same identity before the cooldown.</p></div>
+          <button class="toggle on" data-action="toggle-policy" data-key="passback" aria-label="Toggle anti-passback"><i></i></button><em>30s</em></div>
+        <div class="policy-item"><div><b>Two-person rule</b><p>Require two distinct verified identities within a window.</p></div>
+          <button class="toggle on" data-action="toggle-policy" data-key="twoperson" aria-label="Toggle two-person rule"><i></i></button><em>10s</em></div>
+        <div class="policy-item"><div><b>Fail closed</b><p>Deny access if a controller cannot be reached.</p></div>
+          <button class="toggle on" data-action="toggle-policy" data-key="failclosed" aria-label="Toggle fail closed"><i></i></button><em>On</em></div>
+        <div class="policy-item" style="border-top:1px solid var(--line2);margin-top:2px"><div><b>Business hours</b><p>Weekday schedule applied to lobby and server room doors.</p></div><em>08:00–18:00</em></div>
+        <div class="week" style="margin-top:8px">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((d,i)=>`<span class="${i<5?'on':''}">${d}</span>`).join('')}</div>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="panel">
+        <div class="panel-head"><span>${icon('server')} Controller health</span><span class="green">3 / 3</span></div>
+        ${S.doors.map(d=>`<div class="health-row" data-ctrl="${d.id}"><span class="dot green"></span><div><b>${d.controller}</b><small>${d.name} &middot; ${d.loc}</small></div><em>${d.latency}</em></div>`).join('')}
+        <button class="btn small ghost full" style="margin-top:10px" data-action="test-controllers">${icon('refresh')} Test all controllers</button>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><span>${icon('alert')} Recent policy events</span></div>
+        <div class="event-line"><span class="dot amber"></span><div><b>Anti-passback block</b><small>Maya Chen &middot; Loading dock &middot; 2m ago</small></div></div>
+        <div class="event-line"><span class="dot blue"></span><div><b>Two-person waiting</b><small>Noah Brooks &middot; Server room &middot; 6m ago</small></div></div>
+        <div class="event-line"><span class="dot green"></span><div><b>Door unlocked</b><small>Lena Ortiz &middot; Main entrance &middot; 8m ago</small></div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><span>${icon('clock')} Next schedule change</span></div>
+        <b class="big-num">18:00</b><p style="font-size:9.5px;color:var(--dim);margin-top:2px">Business hours close &middot; Main entrance and Server room</p>
+        <div class="countdown"><i style="--w:72%"></i></div><small style="font-size:8.5px;color:var(--dim)">4h 12m remaining</small>
+      </div>
+    </div>
+  </div>`;
+
+function doorCard(d){
+  return `<div class="door-card ${d.state==='Two-person'?'featured':''}" id="door-${d.id}">
+    <div class="door-top"><span class="door-icon">${icon('door')}</span><div><b>${d.name}</b><p>${d.loc}</p></div>
+      <span class="pill ${d.tone}" data-door-state>${d.state==='Two-person'?'TWO-PERSON':d.state.toUpperCase()}</span></div>
+    <div class="door-meta"><span>${icon('server')} ${d.controller}</span><span>${d.port}</span></div>
+    <div class="door-meta"><span>${icon('clock')} ${d.schedule}</span><span class="green" data-door-ready>READY</span></div>
+    <div class="tag-row">${d.roles.map(r=>`<span class="tag">${r}</span>`).join('')}${d.depts.map(x=>`<span class="tag dept">${x}</span>`).join('')}</div>
+    <div class="door-activity"><span>ACCESS 7D</span><div class="bars">${[4,8,6,11,9,14,12,7,10,15,13,9,6,11].map((h,i)=>`<i class="${i>10?'hot':''}" style="--h:${h}px"></i>`).join('')}</div><em>${d.unlocks}</em></div>
+    <div class="door-actions">
+      <button class="btn tiny" data-action="unlock" data-door="${d.id}">${icon('unlock')} Unlock</button>
+      <button class="btn tiny ghost" data-action="test-door" data-door="${d.id}">${icon('refresh')} Test</button>
+      <span class="last">Last ${d.last}</span>
+    </div>
+  </div>`;
+}
+
+/* ---------------------------- Cameras ---------------------------- */
+views.cameras = () => `
+  ${pageHead('ACCESS CONTROL','Camera gateway',
+    'Existing RTSP and NVR gear, processed locally on this node. Frames never leave the building.',
+    `<span class="pill online"><span class="dot green live"></span> 2 LIVE STREAMS</span>`)}
+  <div class="tiles">
+    <div class="tile"><span>CAMERAS</span><b>3</b><em>2 streaming</em></div>
+    <div class="tile"><span>INGEST RATE</span><b>2 FPS</b><em>per stream</em></div>
+    <div class="tile"><span>COOLDOWN</span><b>60s</b><em>duplicate suppression</em></div>
+    <div class="tile"><span>UNKNOWN FACES</span><b>Ignored</b><em>not logged</em></div>
+  </div>
+  <div class="cam-grid">
+    <div class="panel">
+      <div class="panel-head"><span>${icon('camera')} Streams</span><span class="mono">LOCAL NETWORK</span></div>
+      ${[
+        ['L','Lobby north','RTSP · 192.168.20.31 · substream','LIVE','green'],
+        ['N','NVR channel 4','RTSP · nvr.local · 2 FPS','LIVE','green'],
+        ['E','East hall','HTTP/MJPEG · reconnecting','RETRY','amber'],
+      ].map(([i,n,src,st,t]) => `<div class="stream"><span class="thumb"><i></i></span>
+        <div class="grow"><b>${n}</b><small>${src}</small></div>
+        <span class="pill ${t==='green'?'online':'amber'}">${st}</span>
+        <button class="icon-btn" data-action="stream-menu" title="Stream options">${icon('dots')}</button></div>`).join('')}
+      <button class="btn small ghost full" style="margin-top:10px" data-action="add-camera">${icon('plus')} Add camera stream</button>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><span>${icon('wifi')} Observation feed</span><span class="pill blue">MATCHED ONLY</span></div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+        ${avatar('JB','purple','lg')}
+        <div style="flex:1"><b style="font-size:13px">Joshua Bell</b><p style="font-size:9.5px;color:var(--dim)">Observed · Lobby north</p></div>
+        <span class="pill success">LOGGED</span>
+      </div>
+      <div class="obs-row"><span>Camera</span><b>Lobby north</b></div>
+      <div class="obs-row"><span>Event type</span><b>Observation</b></div>
+      <div class="obs-row"><span>Confidence</span><b>0.972</b></div>
+      <div class="obs-row"><span>Next duplicate</span><b>60s cooldown</b></div>
+      <div class="obs-row"><span>Door action</span><b class="dim">None</b></div>
+      <div class="cam-note">${icon('lock')} Frames never leave the gateway. Only enrolled identities create an observation; passers-by are not identified or logged.</div>
+    </div>
+  </div>`;
+
+/* ---------------------------- Directory ---------------------------- */
+views.directory = () => `
+  ${pageHead('IDENTITY','Identity directory',
+    'Manage encrypted biometric templates, departments, validity windows, and access roles on this node.',
+    `<button class="btn small ghost" data-action="export-directory">${icon('download')} Export</button>
+     <button class="btn small primary" data-action="enroll">${icon('plus')} Enroll identity</button>`)}
+  <div class="tiles">
+    <div class="tile"><span>ENROLLED IDENTITIES</span><b id="dirTotal">${fmt(1284)}</b><em>+12 this week</em></div>
+    <div class="tile"><span>TEMPLATES ACTIVE</span><b id="dirActive">1,284</b><em class="green">100% decrypted</em></div>
+    <div class="tile"><span>PROTECTION</span><b class="green" style="font-size:16px;margin-top:7px">AES-GCM 256</b><em>OS keystore key</em></div>
+    <div class="tile"><span>DEPARTMENTS</span><b>8</b><em>Engineering · Ops · Finance</em></div>
+  </div>
+  <div class="dir-toolbar">
+    <label class="searchbox">${icon('search')}<input id="dirSearch" type="text" placeholder="Search name, employee ID, role…" value="${esc(S.dirQuery)}" autocomplete="off"></label>
+    <div class="filter-row" id="dirFilters">
+      ${['All roles','Employee','Contractor','Visitor'].map(f=>`<button class="filter ${S.dirFilter===f?'active':''}" data-filter="${f}">${f}</button>`).join('')}
+    </div>
+    <span class="count" id="dirCount"></span>
+  </div>
+  <div class="people" id="dirGrid"></div>
+  <div class="dir-note">${icon('key')} Deleting a profile destroys its encrypted template. Audit history is retained for oversight.</div>`;
+
+function personCard(p){
+  const initials = p.name.split(' ').map(x=>x[0]).join('').slice(0,2);
+  return `<button class="person-card ${S.newPersonId===p.id?'new':''}" data-person="${esc(p.id)}">
+    <div class="person-top">${avatar(initials, toneFor(p.name))}<div><b>${esc(p.name)}</b><p>${esc(p.id)}</p></div><span class="icon-btn">${icon('dots')}</span></div>
+    <div class="tag-row"><span class="tag">${esc(p.role)}</span><span class="tag dept">${esc(p.dept)}</span>${p.valid?`<span class="tag warn">${esc(p.valid)}</span>`:''}</div>
+    <div class="person-bottom"><span>Enrolled ${esc(p.enrolled)}</span><span class="${p.status==='Active'?'green':'amber'}">● ${esc(p.status)}</span></div>
+    <div class="template-line">${icon('lock')} 128-d encrypted · 3-frame average</div>
+  </button>`;
+}
+function renderDirList(){
+  const grid = $('#dirGrid'); if (!grid) return;
+  const q = S.dirQuery.trim().toLowerCase();
+  const list = S.identities.filter(p =>
+    (S.dirFilter==='All roles' || p.role===S.dirFilter) &&
+    (!q || (p.name+' '+p.id+' '+p.role+' '+p.dept).toLowerCase().includes(q)));
+  grid.innerHTML = list.length ? list.map(personCard).join('')
+    : `<div class="panel" style="grid-column:1/-1;text-align:center;padding:34px;color:var(--dim)">${icon('search')}<p style="margin-top:8px">No identities match "${esc(S.dirQuery)}".</p></div>`;
+  const c = $('#dirCount'); if (c) c.textContent = `${list.length} of ${fmt(1284)} identities`;
+}
+
+/* ---------------------------- Audit ---------------------------- */
+views.audit = () => {
+  const list = S.events.filter(e => S.auditFilter==='All' || e.result===S.auditFilter);
+  return `
+  ${pageHead('OVERSIGHT','Audit & analytics',
+    'Every access and administrative action, hash-chained locally and exportable for incident review.',
+    `<button class="btn small ghost">${icon('clock')} Last 7 days</button>
+     <button class="btn small primary" data-action="export">${icon('download')} Export CSV</button>`)}
+  <div class="tiles">
+    <div class="tile"><span>ATTEMPTS TODAY</span><b data-count="486">0</b><em>+8.2% vs yesterday</em></div>
+    <div class="tile"><span>GRANTED</span><b class="green" data-count="461">0</b><em>94.9% grant rate</em></div>
+    <div class="tile"><span>DENIED</span><b class="red" data-count="25">0</b><em>4 policy blocks</em></div>
+    <div class="tile"><span>AVG CONFIDENCE</span><b>96%</b><em>threshold 0.50</em></div>
+  </div>
+  <div class="audit-grid">
+    <div class="stack">
+      <div class="panel chart-card">
+        <div class="panel-head"><span>${icon('chart')} Access events &middot; last 7 days</span>
+          <div class="legend"><span><i class="g"></i>Granted</span><span><i class="d"></i>Denied</span></div></div>
+        <div class="chart" style="height:150px">
+          <div class="grid"><i></i><i></i><i></i><i></i></div>
+          <svg viewBox="0 0 760 170" preserveAspectRatio="none" aria-hidden="true">
+            <defs><linearGradient id="areaGrad2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(96,179,250,.3)"/><stop offset="1" stop-color="rgba(96,179,250,0)"/></linearGradient></defs>
+            <path fill="url(#areaGrad2)" d="M0 120 C40 110 70 90 110 96 S170 70 210 80 S280 50 330 62 S400 38 450 48 S520 24 570 34 S650 12 700 20 S740 14 760 12 L760 170 L0 170 Z"/>
+            <path class="line" d="M0 120 C40 110 70 90 110 96 S170 70 210 80 S280 50 330 62 S400 38 450 48 S520 24 570 34 S650 12 700 20 S740 14 760 12"/>
+          </svg>
+          <div class="labels"><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span></div>
+        </div>
+        <div class="chart-foot"><div><span>GRANTED</span><b>3,182</b></div><div><span>DENIED</span><b>164</b></div><div><span>PEAK DAY</span><b>Saturday</b></div><div><span>AVG / DAY</span><b>478</b></div></div>
+      </div>
+      <div class="panel audit-table">
+        <div class="panel-head"><span>${icon('clock')} Local event log</span><span class="pill blue">SHA-256 CHAIN</span></div>
+        <div class="audit-filters">
+          ${['All','Granted','Denied','Admin'].map(f=>`<button class="filter ${S.auditFilter===f?'active':''}" data-audit-filter="${f}">${f}</button>`).join('')}
+          <span class="count" style="margin-left:auto">${list.length} events</span>
+        </div>
+        <table class="audit-table">
+          <thead><tr><th>TIME</th><th>IDENTITY</th><th>DOOR</th><th>RESULT</th><th>CONF.</th><th>LIVENESS</th><th>HASH</th></tr></thead>
+          <tbody id="auditBody">${list.slice(0,9).map(auditRow).join('')}</tbody>
+        </table>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="panel">
+        <div class="panel-head"><span>${icon('shield')} Chain integrity</span><span class="green" id="chainState">VERIFIED</span></div>
+        <div class="chain">${Array.from({length:8}).map((_,i)=>`<i class="${i<7?'on':''}"></i>`).join('')}</div>
+        <b style="font-size:13px" id="chainCount">${fmt(1284)} events</b>
+        <p style="font-size:9.5px;color:var(--dim);margin-top:2px">SHA-256 hash chain intact. Each entry commits to the previous one.</p>
+        <div class="chain-meta" style="margin-top:8px"><span>ALGORITHM</span><b>SHA-256</b></div>
+        <div class="chain-meta"><span>HEAD</span><b class="mono" id="chainHead">${S.events[0]?.hash || '—'}</b></div>
+        <div class="chain-meta" style="border-bottom:0"><span>LAST VERIFIED</span><b>2 minutes ago</b></div>
+        <button class="btn small primary full" style="margin-top:10px" data-action="verify-chain">${icon('shield')} Verify chain</button>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><span>${icon('alert')} Audit attention</span><span class="pill amber">2</span></div>
+        <div class="event-line"><span class="dot amber"></span><div><b>Anti-passback block</b><small>Maya Chen · Loading dock · 2m ago</small></div></div>
+        <div class="event-line"><span class="dot blue"></span><div><b>Two-person waiting</b><small>Noah Brooks · Server room · 6m ago</small></div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><span>${icon('lock')} Retention</span></div>
+        <div class="retention"><b>Local only</b><p>Templates encrypted · images never stored</p></div>
+        <div class="retention"><b>Sync queue</b><p class="green">0 pending events</p></div>
+      </div>
+    </div>
+  </div>`;
+};
+function auditRow(e){
+  const initials = e.name==='Unknown subject' ? '?' : e.name.split(' ').map(x=>x[0]).join('').slice(0,2);
+  const resCls = e.result==='Denied'?'danger':e.result==='Admin'?'info':'success';
+  return `<tr><td class="mono">${clock(e.ts)}</td>
+    <td><div class="table-person">${e.result==='Denied'?`<span class="avatar xs red">?</span>`:avatar(initials,toneFor(e.name),'xs')}<b>${esc(e.name)}</b></div></td>
+    <td>${esc(e.door)}</td><td><span class="pill ${resCls}">${e.result.toUpperCase()}</span></td>
+    <td class="mono">${e.conf}</td><td>${esc(e.liveness)}</td><td class="hash">${e.hash}</td></tr>`;
+}
+
+/* ---------------------------- Settings ---------------------------- */
+views.settings = () => `
+  ${pageHead('ADMINISTRATION','System settings',
+    'Verification tuning, white-label branding, signed alerts, and the integrity of the local audit chain.',
+    `<span class="pill success">${icon('shield')} AUDIT VERIFIED</span>`)}
+  <div class="settings-grid">
+    <div class="stack">
+      <div class="panel">
+        <div class="panel-head"><span>${icon('face')} Verification</span><span class="pill blue">LOCAL ENGINE</span></div>
+        <div class="threshold-read"><b id="setThresholdVal">${S.threshold.toFixed(2)}</b><span>Euclidean distance threshold</span></div>
+        <input class="slider" id="setThreshold" type="range" min="30" max="70" step="1" value="${Math.round(S.threshold*100)}" style="--fill:${((S.threshold-0.3)/0.4)*100}%">
+        <div class="slider-row"><span>0.30 strict</span><span>0.70 permissive</span></div>
+        <p style="font-size:9.5px;color:var(--dim);margin-top:10px">Lower values reduce false accepts. Default 0.50 balances security and convenience. Applied to every match on this kiosk.</p>
+        <div class="setting-row" style="margin-top:10px"><div><b>Ambiguity margin</b><p>Reject near-ties between two identities.</p></div><span class="mono">0.05</span></div>
+        <div class="setting-row"><div><b>Liveness requirement</b><p>Blink or head turn before matching.</p></div><button class="toggle on" data-action="toggle-policy" data-key="liveness"><i></i></button></div>
+      </div>
+      <div class="panel" id="brandCard">
+        <div class="panel-head"><span>${icon('layers')} White-label branding</span><span class="pill purple">THIS DEMO IS LIVE</span></div>
+        <p style="font-size:10px;color:var(--muted);margin-bottom:10px">The same build ships under any brand. Pick one and the entire interface, logo accent, and app name update instantly.</p>
+        <div class="brand-picker" id="brandPicker">
+          ${BRANDS.map(b=>`<button class="brand-opt ${S.brand.id===b.id?'active':''}" data-brand="${b.id}">
+            <span class="mark" style="background:linear-gradient(145deg,${b.accent}33,${b.accent2}22);border-color:${b.accent}55;color:${b.accent}">${LOGO}</span>
+            <span><b>${b.label}</b><small>${b.sub}</small></span></button>`).join('')}
+        </div>
+        <div class="field" style="margin-top:12px"><label>PLATFORM NAME</label><input type="text" id="brandNameInput" value="${esc(S.brand.full)}" maxlength="28"></div>
+        <div class="field-row">
+          <div class="field"><label>APP ID</label><input type="text" value="com.${S.brand.id}.access" readonly></div>
+          <div class="field"><label>SUPPORT EMAIL</label><input type="text" value="support@${S.brand.id}access.example" readonly></div>
+        </div>
+        <button class="btn small primary" data-action="apply-brand">${icon('check')} Apply branding</button>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><span>${icon('bell')} Alert destination</span><span class="pill online">SIGNED</span></div>
+        <div class="field"><label>WEBHOOK URL</label><input type="url" value="https://hooks.example.com/${S.brand.id}" readonly></div>
+        <p style="font-size:9px;color:var(--dim)">Every webhook is signed with <span class="mono">X-Aegis-Signature</span> over the timestamp and body. Alerts queue offline and retry with backoff.</p>
+        <div class="setting-row" style="margin-top:8px"><div><b>Door command failures</b><p>Controller unreachable or rejected.</p></div><button class="toggle on" data-action="toggle-policy" data-key="alertDoor"><i></i></button></div>
+        <div class="setting-row"><div><b>Audit-chain failures</b><p>Entry mismatch detected on verify.</p></div><button class="toggle on" data-action="toggle-policy" data-key="alertChain"><i></i></button></div>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="panel">
+        <div class="panel-head"><span>${icon('shield')} Data protection</span><span class="green">OS KEYSTORE</span></div>
+        <div class="setting-row"><div><b>Template encryption</b><p>AES-GCM 256 · key held by Windows DPAPI</p></div><span class="pill success">ON</span></div>
+        <div class="setting-row"><div><b>Image retention</b><p>No frames written to disk, ever.</p></div><span class="pill success">NONE</span></div>
+        <div class="setting-row"><div><b>Backup &amp; restore</b><p>Passphrase-encrypted export of profiles and audit.</p></div><button class="btn tiny ghost" data-action="backup">${icon('download')} Export</button></div>
+        <div class="setting-row"><div><b>Audit chain</b><p>Verify every entry against the previous hash.</p></div><button class="btn tiny ghost" data-action="verify-chain">${icon('shield')} Verify</button></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><span>${icon('server')} Kiosk</span><span class="pill online">ONLINE</span></div>
+        <div class="setting-row"><div><b>Kiosk door</b><p>Door released after a granted match.</p></div><span class="mono">Main entrance</span></div>
+        <div class="setting-row"><div><b>Auto re-arm</b><p>Return to idle after a result.</p></div><span class="mono">5.5s</span></div>
+        <div class="setting-row"><div><b>Idle lock</b><p>Lock the operator console after inactivity.</p></div><span class="mono">5 min</span></div>
+        <div class="setting-row"><div><b>Offline mode</b><p>Fully functional with no network.</p></div><span class="pill success">READY</span></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><span>${icon('key')} License</span><span class="pill success">PRO</span></div>
+        <div class="license-row"><span>Edition</span><b>White-label &middot; 12 sites</b></div>
+        <div class="license-row"><span>Doors</span><b>38 / 48</b></div>
+        <div class="license-row"><span>Kiosks</span><b>34 / 48</b></div>
+        <div class="license-row"><span>Support</span><b class="green">Active to Nov 2027</b></div>
+        <p style="font-size:9px;color:var(--dim);margin-top:9px">Offline ECDSA license &middot; fingerprint bound to this machine.</p>
+      </div>
+      <div class="panel danger-zone">
+        <div class="panel-head"><span>${icon('alert')} Demo controls</span></div>
+        <p style="font-size:9.5px;color:var(--dim);margin-bottom:10px">This is a simulated demo. No camera is accessed and no data leaves your browser.</p>
+        <button class="btn small ghost full" data-action="reset">${icon('refresh')} Restart the demo</button>
+      </div>
+    </div>
+  </div>`;
+
+/* ------------------------------------------------------------------ */
+/* Router + shell                                                      */
+/* ------------------------------------------------------------------ */
+function nav(route, opts={}){
+  if (!views[route]) route = 'overview';
+  if (S.tour.active && !S.tour.navigating) endTour(false);
+  const changed = route !== S.route;
+  S.route = route;
+  if (route !== 'live' && S.route !== 'live') {} // noop
+  const [root, title] = CRUMBS[route];
+  $('#crumbRoot').textContent = root;
+  $('#crumbTitle').textContent = title;
+  $$('#nav .nav-item').forEach(b => b.classList.toggle('active', b.dataset.route===route));
+  if (location.hash !== '#/'+route) history.replaceState(null,'','#/'+route);
+  clearLiveTimers();
+  const v = $('#view');
+  v.classList.remove('enter');
+  v.innerHTML = views[route]();
+  void v.offsetWidth;
+  v.classList.add('enter');
+  v.scrollTop = 0;
+  afterRender(route);
+  if (changed && S.tour.active) positionTour();
+}
+
+function afterRender(route){
+  if (route === 'directory'){ renderDirList(); const inp = $('#dirSearch'); if (inp){ inp.addEventListener('input', e => { S.dirQuery = e.target.value; renderDirList(); }); inp.addEventListener('keydown', e => { if (e.key === 'Escape'){ e.target.value=''; S.dirQuery=''; renderDirList(); } }); } }
+  $$('[data-count]').forEach(countUp);
+  if (route === 'overview'){} // nothing
+  if (route === 'live'){ startLiveLoop(); }
+  if (route === 'audit'){ /* static */ }
+}
+
+/* ------------------------------------------------------------------ */
+/* Live simulation                                                     */
+/* ------------------------------------------------------------------ */
+function clearLiveTimers(){
+  S.live.runId++;
+  S.live.timers.forEach(t => clearTimeout(t));
+  S.live.timers = [];
+  S.live.phase = 'idle';
+}
+function t(fn, ms, id){
+  S.live.timers.push(setTimeout(() => { if (S.live.runId === id) fn(); }, ms));
+}
+const LIVE_SUBJECTS = ['Maya Chen','Noah Brooks','Lena Ortiz','Marcus Reed','Sofia Kim','Elias Ward'];
+let liveIndex = 0;
+
+function startLiveLoop(){
+  clearLiveTimers();
+  if (S.live.paused) { updatePauseBtn(); return; }
+  simulate('known', true);
+}
+
+function setPaused(p){
+  S.live.paused = p;
+  if (p) { clearLiveTimers(); setStageIdle('Simulation paused', 'Press Resume to continue'); markSteps(-1); }
+  else { startLiveLoop(); }
+  updatePauseBtn();
+}
+function updatePauseBtn(){
+  const b = $('#pauseBtn'); if (!b) return;
+  b.innerHTML = S.live.paused ? `${icon('play')} Resume` : `${icon('pause')} Pause`;
+}
+
+function setStep(n, deny=false){
+  $('#liveSteps .step').forEach(el => {
+    const i = Number(el.dataset.step);
+    el.classList.toggle('done', i < n);
+    el.classList.toggle('active', i === n && !deny);
+    el.classList.toggle('deny', deny && i === n);
+  });
+}
+function markSteps(n){ $$('#liveSteps .step').forEach(el=>el.classList.remove('done','active','deny')); if (n >= 0) setStep(n); }
+
+function setStageIdle(big, small){
+  const stage = $('#stage'); if (!stage) return;
+  stage.classList.remove('present','denied','attack');
+  const hudS = $('#hudSubjects'), hudL = $('#hudLock'), hudV = $('#hudLive'), hudQ = $('#hudQuality');
+  if (hudS) hudS.textContent = 'STANDBY';
+  if (hudL) { hudL.textContent = 'SUBJECT LOCK'; hudL.className = ''; }
+  if (hudV) { hudV.textContent = 'AWAITING LIVENESS'; hudV.className = ''; }
+  if (hudQ) hudQ.textContent = 'QUALITY —';
+  const hint = $('#camHint'); if (hint) hint.textContent = big || 'Waiting for a subject';
+  const hint2 = $('#camHint2'); if (hint2) hint2.textContent = small || 'Align within the guide';
+  const badge = $('#stageBadge'); if (badge) badge.textContent = 'SCANNING';
+  const lv = $('#livenessState'); if (lv) { lv.textContent='IDLE'; lv.className=''; }
+  const lt = $('#livenessTitle'); if (lt) lt.textContent = 'Awaiting subject';
+  const lc = $('#livenessCopy'); if (lc) lc.textContent = 'A blink or head turn confirms a live person, not a photo.';
+  setRing('#liveRing', '#liveRingVal', 0);
+}
+
+function setRing(ringSel, valSel, pct, color){
+  const ring = $(ringSel); if (!ring) return;
+  ring.style.setProperty('--p', pct);
+  if (color) ring.style.setProperty('--c', color);
+  const val = $(valSel); if (val) val.textContent = Math.round(pct) + '%';
+}
+
+function resetResult(){
+  const card = $('#resultCard'); if (!card) return;
+  card.dataset.state = 'idle';
+  const pill = $('#resultPill'); if (pill) { pill.className = 'pill'; pill.textContent = 'WAITING'; }
+  const body = $('#resultBody');
+  if (!body) return;
+  body.innerHTML = `<div class="person-row">${avatar('··','blue')}<div><b>No subject</b><p>Stand in front of the camera to begin</p></div>
+    <div class="conf-ring" id="confRing" style="--p:0"><b id="confVal">0</b><small>%</small></div></div>
+    <div class="verdict"><b>Awaiting verification</b><p>The local engine will match against ${fmt(1284)} encrypted templates.</p></div>
+    <div class="result-grid"><div><span>DISTANCE</span><b id="mDistance">—</b></div><div><span>THRESHOLD</span><b id="mThreshold">${S.threshold.toFixed(2)}</b></div>
+    <div><span>LIVENESS</span><b id="mLiveness">—</b></div><div><span>QUALITY</span><b id="mQuality">—</b></div></div>`;
+}
+
+function simulate(kind='known', auto=false){
+  if (S.route !== 'live') return;
+  clearLiveTimers();
+  const id = S.live.runId;
+  S.live.phase = 'running';
+  resetResult();
+  setStageIdle('Detecting subject…', 'Align within the guide');
+  markSteps(-1);
+  setRing('#liveRing', '#liveRingVal', 0);
+  const stage = $('#stage');
+  let person, distance, conf, liveness, label;
+
+  if (kind === 'known'){
+    const name = LIVE_SUBJECTS[liveIndex++ % LIVE_SUBJECTS.length];
+    person = S.identities.find(p => p.name === name) || S.identities[0];
+    distance = person.distance;
+    liveness = person.liveness;
+    conf = Math.round(100 - distance * 34 - (Math.random()*4));
+    label = person.name;
+  } else if (kind === 'unknown'){
+    person = { name:'Unknown subject', id:'—', role:'No match', dept:'—', distance:0.78 };
+    distance = 0.78; conf = 41; liveness = 'Eye blink'; label = 'Unknown subject';
+  } else {
+    person = { name:'Spoof attempt', id:'—', role:'Presentation attack', dept:'—', distance:0.33 };
+    distance = 0.33; conf = 96; liveness = 'FAILED'; label = 'Liveness failed';
+  }
+
+  // 1. subject appears
+  t(() => {
+    stage.classList.add('present');
+    if (kind === 'attack') stage.classList.add('attack');
+    $('#hudSubjects').textContent = '1 SUBJECT';
+    $('#hudLock').textContent = 'SUBJECT LOCK';
+    $('#stageBadge').textContent = kind==='known' ? 'SUBJECT DETECTED' : kind==='unknown' ? 'UNKNOWN FACE' : 'LIVENESS WATCH';
+    $('#camHint').textContent = 'Hold still, look at the camera';
+    setStep(1);
+  }, 420, id);
+
+  // 2. liveness
+  t(() => {
+    setStep(2);
+    const lt = $('#livenessTitle'), lc = $('#livenessCopy'), lv = $('#livenessState');
+    if (lv) { lv.textContent = 'IN PROGRESS'; lv.className = 'amber'; }
+    if (lt) lt.textContent = kind==='attack' ? 'Challenge: blink once' : 'Challenge: blink once';
+    if (lc) lc.textContent = kind==='attack' ? 'Checking for natural eye movement…' : 'Detecting a natural blink and micro-movement.';
+    const hud = $('#hudLive'); if (hud) { hud.textContent = 'LIVENESS CHECK'; hud.className = ''; }
+    animateRing('#liveRing','#liveRingVal', 0, 100, 1200);
+  }, 1150, id);
+
+  t(() => {
+    if (kind === 'attack'){
+      const hud = $('#hudLive'); if (hud) { hud.textContent = 'LIVENESS FAILED'; hud.className = 'warn'; }
+      const lv = $('#livenessState'); if (lv) { lv.textContent = 'FAILED'; lv.className = 'red'; }
+      setRing('#liveRing','#liveRingVal',0,'var(--red)');
+      const lt = $('#livenessTitle'); if (lt) lt.textContent = 'Presentation attack';
+      const lc = $('#livenessCopy'); if (lc) lc.textContent = 'No natural blink detected — screen replay suspected.';
+      const hudQ = $('#hudQuality'); if (hudQ) hudQ.textContent = 'QUALITY GOOD';
+    } else {
+      const hud = $('#hudLive'); if (hud) { hud.textContent = 'LIVENESS PASSED'; hud.className = 'ok'; }
+      const lv = $('#livenessState'); if (lv) { lv.textContent = 'PASSED'; lv.className = 'green'; }
+      const lt = $('#livenessTitle'); if (lt) lt.textContent = 'Live subject confirmed';
+      const lc = $('#livenessCopy'); if (lc) lc.textContent = liveness === 'Head turn' ? 'Head-turn challenge completed in 0.6s.' : 'Blink detected in 0.4s.';
+      setRing('#liveRing','#liveRingVal',100,'var(--green)');
+      const hudQ = $('#hudQuality'); if (hudQ) hudQ.textContent = 'QUALITY 92/100';
+    }
+  }, 2500, id);
+
+  // 3. matching
+  t(() => {
+    if (kind === 'attack') { finish(); return; }
+    setStep(3);
+    const hud = $('#hudLive'); if (hud) { hud.textContent = 'MATCHING TEMPLATE'; }
+    const badge = $('#stageBadge'); if (badge) badge.textContent = 'MATCHING TEMPLATE';
+    const pill = $('#resultPill'); if (pill) { pill.className = 'pill blue'; pill.textContent = 'MATCHING'; }
+    const prow = $('#resultBody .person-row'); if (prow) prow.innerHTML = avatar('··','blue') + '<div><b>Searching directory</b><p>Comparing against 1,284 encrypted templates</p></div><div class="conf-ring" id="confRing" style="--p:0"><b id="confVal">0</b><small>%</small></div>';
+    animateConf(0, conf, 900);
+    const mt = $('#mThreshold'); if (mt) mt.textContent = S.threshold.toFixed(2);
+  }, 2900, id);
+
+  // 4. verdict
+  t(() => { if (kind !== 'attack') finish(); }, 4100, id);
+  t(() => { if (kind === 'attack') finish(); }, 3300, id);
+
+  function finish(){
+    if (S.live.phase === 'verdict') return;
+    S.live.phase = 'verdict';
+    const granted = kind === 'known' && distance <= S.threshold + 0.0001;
+    const card = $('#resultCard'); if (!card) return;
+    const stageEl = $('#stage');
+    if (granted){
+      setStep(4);
+      card.dataset.state = 'granted';
+      $('#resultPill').className = 'pill success';
+      $('#resultPill').textContent = 'GRANTED';
+      $('#hudLive').textContent = 'ACCESS GRANTED'; $('#hudLive').className = 'ok';
+      $('#hudQuality').textContent = 'QUALITY 92/100';
+      $('#camHint').textContent = 'Access granted — door released';
+      $('#camHint2').textContent = 'Re-arm in 5.5s';
+      $('#stageBadge').textContent = 'ACCESS GRANTED';
+      const initials = person.name.split(' ').map(x=>x[0]).join('').slice(0,2);
+      $('#resultBody').innerHTML = `
+        <div class="person-row">${avatar(initials, toneFor(person.name))}<div><b>${esc(person.name)}</b><p>${esc(person.id)} &middot; ${esc(person.role)} &middot; ${esc(person.dept)}</p></div>
+          <div class="conf-ring" id="confRing" style="--p:${conf}"><b id="confVal">${conf}</b><small>%</small></div></div>
+        <div class="verdict"><b style="color:var(--green)">Access granted</b><p>${esc(person.name)} &middot; Main entrance unlocked</p></div>
+        <div class="door-strip">${icon('door')}<span>Main entrance</span><em class="green">UNLOCKED &middot; 5s</em></div>
+        <div class="result-grid"><div><span>DISTANCE</span><b>${distance.toFixed(4)}</b></div><div><span>THRESHOLD</span><b>${S.threshold.toFixed(2)}</b></div>
+        <div><span>LIVENESS</span><b>${esc(liveness)}</b></div><div><span>QUALITY</span><b>92/100</b></div></div>`;
+      addEvent({ name:person.name, door:'Main entrance', result:'Granted', conf: conf+'%', liveness });
+      toast('Access granted', `${person.name} · Main entrance`, 'ok');
+      pulseDoor('main');
+    } else {
+      const reason = kind === 'attack' ? 'Liveness check failed — possible presentation attack'
+        : kind === 'unknown' ? `No enrolled template within threshold (${distance.toFixed(2)} > ${S.threshold.toFixed(2)})`
+        : `Distance ${distance.toFixed(3)} above threshold ${S.threshold.toFixed(2)} — tighten tolerance in settings`;
+      card.dataset.state = 'denied';
+      $('#resultPill').className = 'pill danger';
+      $('#resultPill').textContent = 'DENIED';
+      if (stageEl) stageEl.classList.add('denied');
+      $('#hudLive').textContent = 'ACCESS DENIED'; $('#hudLive').className = 'warn';
+      $('#camHint').textContent = 'Access denied — door remains locked';
+      $('#camHint2').textContent = 'Attempt recorded locally';
+      $('#stageBadge').textContent = 'ACCESS DENIED';
+      setStep(kind==='attack'?2:3, true);
+      const initials = kind==='unknown' ? '?' : '!!';
+      $('#resultBody').innerHTML = `
+        <div class="person-row">${avatar(initials,'red')}<div><b>${kind==='unknown'?'Unknown subject':'Liveness failed'}</b><p>${esc(reason)}</p></div>
+          <div class="conf-ring" id="confRing" style="--p:${conf};--c:var(--red)"><b id="confVal">${conf}</b><small>%</small></div></div>
+        <div class="verdict"><b style="color:var(--red)">Access denied</b><p>Main entrance remains locked. Fail-closed policy applied.</p></div>
+        <div class="door-strip">${icon('lock')}<span>Main entrance</span><em class="red">LOCKED</em></div>
+        <div class="result-grid"><div><span>DISTANCE</span><b>${distance.toFixed(4)}</b></div><div><span>THRESHOLD</span><b>${S.threshold.toFixed(2)}</b></div>
+        <div><span>LIVENESS</span><b>${esc(kind==='attack'?'Failed':liveness)}</b></div><div><span>QUALITY</span><b>92/100</b></div></div>`;
+      addEvent({ name: kind==='unknown'?'Unknown subject':'Unknown subject', door:'Main entrance', result:'Denied', conf: conf+'%', liveness: kind==='attack'?'Failed':liveness });
+      toast('Access denied', reason, 'bad');
+    }
+    // re-arm
+    t(() => {
+      if (S.route !== 'live' || S.live.paused) return;
+      resetResult();
+      setStageIdle('Re-arming camera…', 'Next subject in a moment');
+      markSteps(-1);
+      t(() => simulate('known'), 900, id);
+    }, 5200, id);
+  }
+}
+
+function animateRing(ringSel, valSel, from, to, dur){
+  const ring = $(ringSel), val = $(valSel); if (!ring || !val) return;
+  const t0 = performance.now();
+  const stepFn = t => {
+    const p = Math.min(1,(t-t0)/dur), e = 1-Math.pow(1-p,3);
+    const v = from + (to-from)*e;
+    ring.style.setProperty('--p', v); val.textContent = Math.round(v)+'%';
+    if (p < 1 && ring.isConnected) requestAnimationFrame(stepFn);
+  };
+  requestAnimationFrame(stepFn);
+}
+function animateConf(from, to, dur){
+  const ring = $('#confRing'); if (!ring) return;
+  const val = $('#confVal'); const t0 = performance.now();
+  const f = t => {
+    const p = Math.min(1,(t-t0)/dur), e = 1-Math.pow(1-p,3), v = Math.round(from+(to-from)*e);
+    ring.style.setProperty('--p', v); if (val) val.textContent = v;
+    if (p<1 && ring.isConnected) requestAnimationFrame(f);
+  };
+  requestAnimationFrame(f);
+}
+
+/* ------------------------------------------------------------------ */
+/* Mutations                                                           */
+/* ------------------------------------------------------------------ */
+function addEvent(e){
+  const ev = { id:'ev'+Math.random().toString(36).slice(2,9), ts: now(), hash: fakeHash(),
+    tone: e.result==='Granted'?'green':e.result==='Denied'?'red':'purple', ...e };
+  S.events.unshift(ev);
+  if (S.events.length > 80) S.events.length = 80;
+  const feed = $('#liveFeed'); if (feed) feed.innerHTML = S.events.slice(0,4).map(feedRow).join('');
+  const ofeed = $('#overviewFeed'); if (ofeed) ofeed.innerHTML = S.events.slice(0,5).map(feedRow).join('');
+  const ab = $('#auditBody');
+  if (ab){ const list = S.events.filter(x => S.auditFilter==='All'||x.result===S.auditFilter); ab.innerHTML = list.slice(0,9).map(auditRow).join(''); }
+  const head = $('#chainHead'); if (head) head.textContent = S.events[0].hash;
+}
+
+function pulseDoor(id){
+  const el = $('#door-'+id); if (!el) return;
+  el.classList.add('unlocked');
+  const ready = el.querySelector('[data-door-ready]'); if (ready) ready.textContent = 'UNLOCKED';
+  const btn = el.querySelector('[data-action="unlock"]');
+  if (btn) btn.innerHTML = `${icon('unlock')} Unlock`;
+  setTimeout(() => { if (!el.isConnected) return; el.classList.remove('unlocked'); const r = el.querySelector('[data-door-ready]'); if (r) r.textContent='READY'; }, 5200);
+}
+
+function doorUnlock(id){
+  const d = S.doors.find(x => x.id === id); if (!d) return;
+  d.unlocks += 1; d.last = 'just now';
+  const el = $('#door-'+id);
+  if (el){ el.querySelector('.door-activity em').textContent = d.unlocks; el.querySelector('.last').textContent = 'Last just now'; }
+  pulseDoor(id);
+  const total = $('#unlockTotal'); if (total) total.textContent = fmt(486 + S.events.filter(e=>e.result==='Granted').length);
+  addEvent({ name:'Alex Morgan', door:d.name, result:'Admin', conf:'—', liveness:'Manual unlock' });
+  toast('Door released', `${d.name} · auto-relocks in 5s`, 'ok');
+}
+
+function showDrawer(html){
+  closeDrawer();
+  pauseTour();
+  const root = $('#overlayRoot');
+  const back = document.createElement('div'); back.className='drawer-back'; back.dataset.close='drawer';
+  const dr = document.createElement('aside'); dr.className='drawer'; dr.innerHTML = html;
+  root.appendChild(back); root.appendChild(dr);
+}
+function closeDrawer(){ $$('.drawer,.drawer-back').forEach(e=>e.remove()); resumeTour(); }
+
+function openPerson(id){
+  const p = S.identities.find(x => x.id === id); if (!p) return;
+  const initials = p.name.split(' ').map(x=>x[0]).join('').slice(0,2);
+  showDrawer(`
+    <div style="display:flex;align-items:flex-start;gap:11px;margin-bottom:6px">
+      ${avatar(initials, toneFor(p.name), 'lg')}
+      <div style="flex:1"><h3>${esc(p.name)}</h3><p class="drawer-sub">${esc(p.id)} &middot; ${esc(p.role)}</p></div>
+      <button class="x-btn" data-action="close-drawer">${icon('x')}</button>
+    </div>
+    <div class="tag-row" style="margin-bottom:4px"><span class="tag">${esc(p.role)}</span><span class="tag dept">${esc(p.dept)}</span>${p.valid?`<span class="tag warn">${esc(p.valid)}</span>`:''}</div>
+    <div class="drawer-section">
+      <div class="detail-line"><span>Enrolled</span><b>${esc(p.enrolled)}</b></div>
+      <div class="detail-line"><span>Status</span><b class="${p.status==='Active'?'green':'amber'}">${esc(p.status)}</b></div>
+      <div class="detail-line"><span>Access scope</span><b>Main entrance, Lobby</b></div>
+      <div class="detail-line"><span>Last seen</span><b>2m ago &middot; Main entrance</b></div>
+    </div>
+    <div class="drawer-section">
+      <p style="font-size:8px;letter-spacing:.11em;color:var(--dim);font-weight:700;margin-bottom:7px">ENCRYPTED TEMPLATE</p>
+      <div class="detail-line"><span>Cipher</span><b>AES-GCM 256</b></div>
+      <div class="detail-line"><span>Descriptor</span><b>128-d &middot; 3-frame average</b></div>
+      <div class="detail-line"><span>Key custody</span><b>Windows DPAPI</b></div>
+      <div class="detail-line"><span>Images stored</span><b class="green">None</b></div>
+    </div>
+    <div class="drawer-section">
+      <div class="drawer-actions">
+        <button class="btn small ghost" data-action="history" data-person="${esc(p.id)}">${icon('clock')} View access history</button>
+        <button class="btn small danger" data-action="revoke" data-person="${esc(p.id)}">${icon('trash')} Revoke &amp; destroy template</button>
+      </div>
+    </div>`);
+}
+function closeAll(){ closeDrawer(); if (S.tour.active) endTour(false); $$('.modal-back,.intro,.tour-veil').forEach(e=>{ if(!e.classList.contains('intro')) e.remove(); }); }
+
+function revokeConfirm(id){
+  const p = S.identities.find(x => x.id === id); if (!p) return;
+  openModal(`<div class="modal-head"><div><h2>Revoke identity?</h2><p>The encrypted template for ${esc(p.name)} will be destroyed on this kiosk.</p></div>
+      <button class="x-btn" data-action="close-modal">${icon('x')}</button></div>
+    <div style="border:1px solid rgba(251,113,133,.2);background:rgba(251,113,133,.05);border-radius:9px;padding:11px;font-size:10px;color:#e7b9c1;line-height:1.55">
+      ${icon('alert')} This cannot be undone. Audit history is retained. The person must be enrolled again to regain access.
+    </div>
+    <div class="modal-foot"><button class="btn small ghost" data-action="close-modal">Cancel</button>
+      <button class="btn small danger" data-action="revoke-confirm" data-person="${esc(id)}">${icon('trash')} Revoke identity</button></div>`);
+}
+
+function openModal(html, cls=''){
+  closeModal();
+  pauseTour();
+  const back = document.createElement('div'); back.className = 'modal-back'; back.dataset.close='modal';
+  const m = document.createElement('div'); m.className = 'modal '+cls; m.innerHTML = html;
+  back.appendChild(m);
+  $('#overlayRoot').appendChild(back);
+  return m;
+}
+function closeModal(){ $$('.modal-back').forEach(e=>e.remove()); resumeTour(); }
+function pauseTour(){ if (S.tour.active) $$('.tour-veil').forEach(e=>e.style.display='none'); }
+function resumeTour(){ if (S.tour.active && !$('.modal-back') && !$('.drawer')) $$('.tour-veil').forEach(e=>e.style.display=''); }
+
+/* -------------------------- Enroll wizard -------------------------- */
+function openEnroll(){
+  closeAll();
+  const m = openModal(`
+    <div class="modal-head"><div><h2>Enroll identity</h2><p>Local capture → liveness → encrypted template. Images are discarded.</p></div>
+      <button class="x-btn" data-action="close-modal">${icon('x')}</button></div>
+    <div id="enrollBody"></div>`);
+  enrollStep1(m);
+}
+function enrollStep1(m){
+  const body = m.querySelector('#enrollBody');
+  body.innerHTML = `
+    <div style="position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);aspect-ratio:16/9;background:radial-gradient(120% 90% at 50% 0%,#13212e,#070c12)">
+      <div class="subject" style="opacity:1;transform:none">${PERSON_SVG}</div>
+      <div class="guide" style="opacity:1"><i></i><i></i><i></i><i></i><span class="scanbeam"></span></div>
+      <div class="feed-grain" style="opacity:.2"></div>
+      <div class="feed-vignette"></div>
+      <span style="position:absolute;left:10px;top:10px" class="pill online">${icon('camera')} CAPTURE</span>
+      <div style="position:absolute;left:0;right:0;bottom:0;padding:10px 12px;background:linear-gradient(180deg,transparent,rgba(3,6,10,.8));font-size:9.5px;color:#9db0c4;display:flex;justify-content:space-between">
+        <span>Hold still &middot; align face in guide</span><span id="capturePct" class="mono">0%</span></div>
+    </div>
+    <div style="height:4px;background:rgba(255,255,255,.07);border-radius:3px;margin-top:12px;overflow:hidden">
+      <i id="captureBar" style="display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent2),var(--accent));transition:width .2s"></i>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:9.5px;color:var(--dim)"><span>Frame 1 of 3 &middot; averaging descriptors</span><span>Quality: good</span></div>`;
+  let p = 0;
+  const iv = setInterval(() => {
+    if (!document.body.contains(m)){ clearInterval(iv); return; }
+    p = Math.min(100, p + 8);
+    const bar = m.querySelector('#captureBar'), pct = m.querySelector('#capturePct');
+    if (bar) bar.style.width = p+'%'; if (pct) pct.textContent = p+'%';
+    if (p >= 100){ clearInterval(iv); setTimeout(()=>{ if (document.body.contains(m)) enrollStep2(m); }, 350); }
+  }, 130);
+}
+function enrollStep2(m){
+  const body = m.querySelector('#enrollBody');
+  body.innerHTML = `
+    <div style="display:grid;place-items:center;padding:26px 10px 10px;text-align:center">
+      <div class="ring" id="enrollRing" style="--p:0;--sz:96px;margin-bottom:16px"><div><b style="font-size:20px" class="mono">3</b><small>blink</small></div></div>
+      <b style="font-size:14px">Liveness check</b>
+      <p style="font-size:10px;color:var(--muted);margin-top:5px;max-width:300px">Blink naturally once. This proves a live person is enrolling, not a photograph.</p>
+      <div id="livenessCue" style="margin-top:14px;font-size:9px;letter-spacing:.14em;font-weight:700;color:var(--accent)">WATCH THE LENS</div>
+    </div>
+    <div class="modal-foot"><button class="btn small ghost" data-action="close-modal">Cancel</button><span style="align-self:center;font-size:9px;color:var(--dim)">Auto-continuing…</span></div>`;
+  const ring = m.querySelector('#enrollRing'); const cue = m.querySelector('#livenessCue');
+  let p = 0;
+  const iv = setInterval(() => {
+    if (!document.body.contains(m)){ clearInterval(iv); return; }
+    p = Math.min(100, p + 6);
+    if (ring) ring.style.setProperty('--p', p);
+    if (cue && p > 40 && p < 55) cue.textContent = 'BLINK NOW';
+    if (cue && p >= 55) cue.textContent = 'LIVENESS PASSED';
+    if (p >= 100){ clearInterval(iv); setTimeout(()=>{ if (document.body.contains(m)) enrollStep3(m); }, 400); }
+  }, 90);
+}
+function enrollStep3(m){
+  const body = m.querySelector('#enrollBody');
+  const n = S.identities.length;
+  body.innerHTML = `
+    <div style="display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:8px;border:1px solid rgba(52,211,153,.25);background:rgba(52,211,153,.07);font-size:10px;color:#b8e8d5;margin-bottom:14px">
+      ${icon('check')} 3-frame descriptor averaged &middot; template encrypted with AES-GCM 256
+    </div>
+    <div class="field-row">
+      <div class="field"><label>FULL NAME</label><input type="text" id="enName" placeholder="e.g. Jordan Ellis" maxlength="32"></div>
+      <div class="field"><label>EMPLOYEE / VISITOR ID</label><input type="text" id="enId" value="EMP-${1241+n}" readonly></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>ROLE</label><select id="enRole"><option>Employee</option><option>Contractor</option><option>Visitor</option></select></div>
+      <div class="field"><label>DEPARTMENT</label><select id="enDept"><option>Engineering</option><option>Operations</option><option>Finance</option><option>Visitors</option></select></div>
+    </div>
+    <div class="setting-row" style="margin-top:2px"><div><b>Access windows</b><p>Validity dates enforced at match time.</p></div><span class="mono">12 months</span></div>
+    <div class="modal-foot"><button class="btn small ghost" data-action="close-modal">Cancel</button>
+      <button class="btn small primary" data-action="enroll-save">${icon('lock')} Create encrypted template</button></div>`;
+  const inp = body.querySelector('#enName'); if (inp) setTimeout(()=>inp.focus(), 60);
+}
+function enrollSave(m){
+  const name = (m.querySelector('#enName')?.value || '').trim() || 'Jordan Ellis';
+  const role = m.querySelector('#enRole')?.value || 'Employee';
+  const dept = m.querySelector('#enDept')?.value || 'Engineering';
+  const id = m.querySelector('#enId')?.value || 'EMP-1250';
+  const body = m.querySelector('#enrollBody');
+  body.innerHTML = `<div style="display:grid;place-items:center;padding:34px 10px;text-align:center">
+    <div class="ring" style="--p:100;--sz:74px;margin-bottom:14px"><div>${icon('check','green')}</div></div>
+    <b style="font-size:14px">${esc(name)} enrolled</b>
+    <p style="font-size:10px;color:var(--dim);margin-top:4px">Template encrypted and stored locally. Ready for verification.</p></div>
+    <div class="modal-foot"><button class="btn small primary" data-action="close-modal">Done</button></div>`;
+  S.identities.unshift({ id, name, role, dept, enrolled:new Date().toLocaleDateString('en-US',{month:'short',day:'2-digit',year:'numeric'}), valid:'', status:'Active', distance:0.32, liveness:'Eye blink' });
+  S.newPersonId = id;
+  addEvent({ name, door:'Enrollment', result:'Admin', conf:'—', liveness:'3-frame' });
+  toast('Identity enrolled', `${name} · ${id}`, 'ok');
+  setTimeout(()=>{ closeModal(); if (S.route !== 'directory') nav('directory'); else { renderDirList(); } setTimeout(()=>{ const c = $(`[data-person="${id}"]`); if (c){ c.scrollIntoView({block:'center',behavior:'smooth'}); } }, 200); }, 900);
+}
+
+/* -------------------------- Brand -------------------------- */
+function applyBrand(b){
+  S.brand = {...b};
+  const r = document.documentElement.style;
+  r.setProperty('--accent', b.accent);
+  r.setProperty('--accent2', b.accent2);
+  r.setProperty('--a', b.rgb);
+  $$('[data-brand-short]').forEach(e => e.textContent = b.short);
+  document.title = `${b.full} — Interactive Product Demo`;
+}
+function openBrand(){
+  const m = openModal(`
+    <div class="modal-head"><div><h2>Rebrand the platform</h2><p>Every brand gets its own app ID, installer identity, keys, update feed, and sales site.</p></div>
+      <button class="x-btn" data-action="close-modal">${icon('x')}</button></div>
+    <div style="border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:14px">
+      <div style="display:flex;align-items:center;gap:9px;padding:11px 13px;background:linear-gradient(90deg,rgba(var(--a),.12),transparent);border-bottom:1px solid var(--line2)">
+        <span class="logo" style="width:31px;height:31px">${LOGO}</span>
+        <div><b style="font-size:12px" data-brand-short>${esc(S.brand.short)}</b><div style="font-size:8.5px;color:var(--dim);letter-spacing:.08em">ACCESS CONTROL</div></div>
+        <span class="pill success" style="margin-left:auto">LIVE PREVIEW</span>
+      </div>
+      <div style="padding:11px 13px;font-size:9.5px;color:var(--muted)">The demo chrome, accent, logo, and copy update instantly behind this dialog. Try one:</div>
+    </div>
+    <div class="brand-picker" id="brandPicker">
+      ${BRANDS.map(b=>`<button class="brand-opt ${S.brand.id===b.id?'active':''}" data-brand="${b.id}">
+        <span class="mark" style="background:linear-gradient(145deg,${b.accent}33,${b.accent2}22);border-color:${b.accent}55;color:${b.accent}">${LOGO}</span>
+        <span><b>${b.label}</b><small>${b.sub}</small></span></button>`).join('')}
+    </div>
+    <div class="modal-foot"><button class="btn small ghost" data-action="close-modal">Close</button></div>`, 'brand-modal');
+}
+
+/* ------------------------------------------------------------------ */
+/* Tour                                                               */
+/* ------------------------------------------------------------------ */
+const TOUR = [
+  { route:'overview', target:'.kpis', title:'The whole site at a glance',
+    text:'Access events, enrolled identities, door health, and decision latency — all local to this kiosk. No cloud dependency.' },
+  { route:'live', target:'#cameraCard', title:'Local 1-to-many verification',
+    text:'A subject walks up. The engine detects the face, runs a liveness challenge, and matches against encrypted templates — in about 400ms.' },
+  { route:'live', target:'#resultCard', title:'Every decision is explainable',
+    text:'Distance, threshold, liveness, and frame quality are recorded. Use the demo buttons to simulate a known person, an unknown face, or a spoof.' },
+  { route:'doors', target:'#doorGrid', title:'Axis doors and real policy',
+    text:'Unlock a door and watch it re-lock. Anti-passback, two-person rules, schedules, and fail-closed behavior are enforced on the node.' },
+  { route:'audit', target:'.audit-table', title:'A signed, hash-chained audit trail',
+    text:'Each access and admin action commits to the previous hash. Export CSV or verify the chain at any time — evidence stays in the building.' },
+  { route:'settings', target:'#brandCard', title:'Make it yours',
+    text:'This is a white-label platform. Change the brand here, then ship your own app ID, installer, keys, and sales site from one config.' },
+];
+
+function startTour(i=0){
+  closeAll(); closeModal(); closeDrawer();
+  S.tour.active = true; S.tour.step = i;
+  const step = TOUR[i];
+  S.tour.navigating = true;
+  nav(step.route);
+  S.tour.navigating = false;
+  setTimeout(() => positionTour(), 420);
+  toast(step.title, 'Guided tour · use Next to continue', 'info');
+}
+function positionTour(){
+  if (!S.tour.active) return;
+  const step = TOUR[S.tour.step]; if (!step){ endTour(); return; }
+  const target = $(step.target);
+  let veil = $('.tour-veil');
+  if (!veil){
+    veil = document.createElement('div'); veil.className = 'tour-veil';
+    veil.innerHTML = `<div class="tour-hole"></div><div class="tour-card" id="tourCard"></div>`;
+    document.body.appendChild(veil);
+  }
+  const hole = veil.querySelector('.tour-hole');
+  const card = veil.querySelector('.tour-card');
+  if (!target){
+    hole.style.cssText = 'left:50%;top:40%;width:10px;height:10px';
+    renderTourCard(card, step, null);
+    return;
+  }
+  target.scrollIntoView({block:'center', behavior:'smooth'});
+  setTimeout(() => {
+    const r = target.getBoundingClientRect();
+    const pad = 8;
+    hole.style.left = Math.max(6, r.left-pad)+'px';
+    hole.style.top = Math.max(6, r.top-pad)+'px';
+    hole.style.width = Math.min(window.innerWidth-12, r.width+pad*2)+'px';
+    hole.style.height = Math.min(window.innerHeight-12, r.height+pad*2)+'px';
+    hole.style.borderRadius = '14px';
+    renderTourCard(card, step, r);
+  }, 320);
+}
+function renderTourCard(card, step, rect){
+  const i = S.tour.step, last = i === TOUR.length-1;
+  card.innerHTML = `
+    <div class="step-count">STEP ${i+1} / ${TOUR.length}</div>
+    <h3>${esc(step.title)}</h3>
+    <p>${esc(step.text)}</p>
+    <div class="tour-foot">
+      <div class="tour-dots">${TOUR.map((_,x)=>`<i class="${x===i?'on':''}"></i>`).join('')}</div>
+      <span class="spacer"></span>
+      <button class="btn tiny ghost" data-action="tour-exit">Exit</button>
+      ${i>0?`<button class="btn tiny ghost" data-action="tour-prev">Back</button>`:''}
+      <button class="btn tiny primary" data-action="tour-next">${last?'Done':'Next'} ${last?'':icon('arrow')}</button>
+    </div>`;
+  const w = 308, h = card.offsetHeight || 170;
+  let left, top;
+  if (rect){
+    left = Math.min(window.innerWidth - w - 16, Math.max(16, rect.left + rect.width/2 - w/2));
+    top = rect.bottom + 18;
+    if (top + h > window.innerHeight - 16) top = Math.max(16, rect.top - h - 18);
+  } else { left = (window.innerWidth-w)/2; top = window.innerHeight/2; }
+  card.style.left = left+'px'; card.style.top = top+'px';
+}
+function tourNext(){
+  if (S.tour.step >= TOUR.length-1){ endTour(true); return; }
+  S.tour.step++; const step = TOUR[S.tour.step];
+  S.tour.navigating = true;
+  if (step.route !== S.route) nav(step.route);
+  S.tour.navigating = false;
+  setTimeout(()=>positionTour(), 260);
+  hideTourCard();
+}
+function tourPrev(){
+  if (S.tour.step <= 0) return;
+  S.tour.step--; const step = TOUR[S.tour.step];
+  S.tour.navigating = true;
+  if (step.route !== S.route) nav(step.route);
+  S.tour.navigating = false;
+  setTimeout(()=>positionTour(), 260);
+  hideTourCard();
+}
+
+function hideTourCard(){ const c = $('#tourCard'); if (c) c.innerHTML=''; }
+function endTour(done){
+  S.tour.active = false;
+  $$('.tour-veil').forEach(e=>e.remove());
+  if (done) toast('Tour complete', 'Poke around — every control is live.', 'ok');
+}
+
+/* ------------------------------------------------------------------ */
+/* Export / verify                                                     */
+/* ------------------------------------------------------------------ */
+function exportCsv(){
+  const rows = [['time','identity','door','result','confidence','liveness','hash']]
+    .concat(S.events.map(e => [clock(e.ts), e.name, e.door, e.result, e.conf, e.liveness, e.hash]));
+  const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], {type:'text/csv'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `aegis-audit-demo-${new Date().toISOString().slice(0,10)}.csv`;
+  a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 1500);
+  toast('Audit exported', `${S.events.length} events · CSV`, 'ok');
+}
+function verifyChain(){
+  const btn = $('[data-action="verify-chain"]');
+  const state = $('#chainState'), count = $('#chainCount');
+  if (btn){ btn.disabled = true; btn.innerHTML = `${icon('refresh','spin')} Verifying ${fmt(1284)} entries…`; }
+  if (state){ state.textContent = 'VERIFYING'; state.className = 'amber'; }
+  setTimeout(() => {
+    if (btn){ btn.disabled = false; btn.innerHTML = `${icon('shield')} Verify chain`; }
+    if (state){ state.textContent = 'VERIFIED'; state.className = 'green'; }
+    if (count) count.textContent = fmt(1284)+' events';
+    toast('Chain verified', 'SHA-256 links intact · 0 mismatches', 'ok');
+  }, 1300);
+}
+
+/* ------------------------------------------------------------------ */
+/* Global events                                                       */
+/* ------------------------------------------------------------------ */
+function init(){
+  $('#logoMark').innerHTML = LOGO;
+  $('#wlIcon').innerHTML = icon('layers');
+  $('#tourBtn').innerHTML = icon('map');
+  const enroll = $('.enroll-btn');
+  if (enroll) enroll.innerHTML = icon('plus') + '<span>Enroll identity</span>';
+  $$('.dock .di').forEach((el,i) => { el.innerHTML = icon(['map','layers','refresh'][i]); el.className = 'i'; });
+  $('#toasts').innerHTML = '';
+  $$('#nav .nav-item').forEach(btn => {
+    const [,ic,label] = NAV.find(n => n[0] === btn.dataset.route) || [];
+    btn.innerHTML = `${icon(ic)}<span>${label}</span>${btn.dataset.route==='audit'?'<em>2</em>':''}`;
+  });
+
+  const hash = location.hash.replace(/^#\/?/, '');
+  S.route = views[hash] ? hash : 'overview';
+  nav(S.route);
+  applyBrand(S.brand);
+
+  window.addEventListener('hashchange', () => {
+    const r = location.hash.replace(/^#\/?/, '');
+    if (views[r] && r !== S.route) nav(r);
+  });
+  window.addEventListener('resize', () => { if (S.tour.active) positionTour(); });
+  document.addEventListener('keydown', onKey);
+
+  if (!new URLSearchParams(location.search).has('no-intro')) showIntro();
+}
+
+document.addEventListener('click', (e) => {
+  const navBtn = e.target.closest('.nav-item');
+  if (navBtn){ nav(navBtn.dataset.route); return; }
+
+  const actionEl = e.target.closest('[data-action]');
+  const brandEl = e.target.closest('[data-brand]');
+  const personEl = e.target.closest('[data-person]');
+  const closeEl = e.target.closest('[data-close]');
+  const filterEl = e.target.closest('[data-filter]');
+  const auditFilterEl = e.target.closest('[data-audit-filter]');
+
+  if (brandEl){ const b = BRANDS.find(x => x.id === brandEl.dataset.brand); if (b){ applyBrand(b); $$('[data-brand]').forEach(x=>x.classList.toggle('active', x===brandEl)); toast('Brand applied', `${b.full} · app ID com.${b.id}.access`, 'ok'); if (S.route==='settings') $('#view').innerHTML = views.settings(); } return; }
+
+  if (filterEl){
+    S.dirFilter = filterEl.dataset.filter;
+    $$('#dirFilters .filter').forEach(f => f.classList.toggle('active', f===filterEl));
+    renderDirList(); return;
+  }
+  if (auditFilterEl){
+    S.auditFilter = auditFilterEl.dataset.auditFilter;
+    nav('audit');
+    return;
+  }
+  if (personEl && !actionEl){ openPerson(personEl.dataset.person); return; }
+
+  if (!actionEl && closeEl){
+    if (closeEl.dataset.close==='drawer') closeDrawer();
+    if (closeEl.dataset.close==='modal') closeModal();
+    return;
+  }
+  if (!actionEl) {
+    if (e.target.classList.contains('modal-back')) closeModal();
+    if (e.target.classList.contains('drawer-back')) closeDrawer();
+    return;
+  }
+
+  const a = actionEl.dataset.action;
+  switch (a){
+    case 'tour': startTour(0); break;
+    case 'tour-next': tourNext(); break;
+    case 'tour-prev': if (S.tour.step>0){ S.tour.step--; const st=TOUR[S.tour.step]; if (st.route!==S.route) nav(st.route); setTimeout(positionTour,260); } break;
+    case 'tour-exit': endTour(false); break;
+    case 'rebrand': openBrand(); break;
+    case 'enroll': openEnroll(); break;
+    case 'alerts': toast('2 open alerts', 'Two-person waiting · Controller retry', 'info'); break;
+    case 'settings-jump': nav('settings'); break;
+    case 'export': exportCsv(); break;
+    case 'verify-chain': verifyChain(); break;
+    case 'reset': location.reload(); break;
+    case 'backup': toast('Backup exported', 'Passphrase-encrypted archive · demo', 'ok'); break;
+    case 'close-modal': closeModal(); break;
+    case 'close-drawer': closeDrawer(); break;
+    case 'revoke': revokeConfirm(actionEl.dataset.person); break;
+    case 'revoke-confirm': {
+      const id = actionEl.dataset.person;
+      const p = S.identities.find(x=>x.id===id);
+      S.identities = S.identities.filter(x=>x.id!==id);
+      closeModal(); closeDrawer();
+      if (p) { addEvent({name:p.name, door:'Identity directory', result:'Admin', conf:'—', liveness:'Template destroyed'}); toast('Identity revoked', `${p.name} · template destroyed`, 'ok'); }
+      if (S.route==='directory') nav('directory');
+      break;
+    }
+    case 'history': toast('Access history', 'Last 5 events loaded in audit log', 'info'); break;
+    case 'export-directory': toast('Directory exported', `${S.identities.length} profiles · CSV`, 'ok'); break;
+    case 'enroll-save': enrollSave(actionEl.closest('.modal')); break;
+    case 'apply-brand': {
+      const inp = $('#brandNameInput'); const name = inp && inp.value.trim();
+      if (name && name !== S.brand.full){
+        const b = {...S.brand, full:name, short:name.split(' ')[0].toUpperCase().slice(0,10)};
+        applyBrand(b);
+      }
+      toast('Branding saved', `${S.brand.full} · one config, whole stack`, 'ok');
+      break;
+    }
+    case 'unlock': doorUnlock(actionEl.dataset.door); break;
+    case 'test-door': {
+      const d = S.doors.find(x=>x.id===actionEl.dataset.door);
+      actionEl.innerHTML = `${icon('refresh','spin')} Testing`;
+      setTimeout(()=>{ if(actionEl.isConnected) actionEl.innerHTML = `${icon('refresh')} Test`; toast('Controller responded', `${d?d.controller:'Controller'} · ${d?d.latency:'21ms'}`, 'ok'); }, 900);
+      break;
+    }
+    case 'test-controllers': {
+      const btn = $('[data-action="test-controllers"]');
+      $$('.health-row .dot').forEach(d => { d.className='dot amber'; });
+      if (btn) btn.innerHTML = `${icon('refresh','spin')} Testing…`;
+      setTimeout(()=>{
+        $$('.health-row').forEach((row,i) => { row.querySelector('.dot').className='dot green'; row.querySelector('em').textContent = (17 + i*5)+'ms'; });
+        if (btn && btn.isConnected) btn.innerHTML = `${icon('refresh')} Test controllers`;
+        toast('Controllers healthy', '3 / 3 responded · fail-closed armed', 'ok');
+      }, 1200);
+      break;
+    }
+    case 'toggle-policy': {
+      actionEl.classList.toggle('on');
+      const on = actionEl.classList.contains('on');
+      toast(on?'Policy enabled':'Policy disabled', actionEl.closest('.policy-item,.setting-row')?.querySelector('b')?.textContent || 'Setting updated', on?'ok':'info');
+      break;
+    }
+    case 'add-door': toast('Add door', 'Demo: Axis VAPIX and HTTP relay supported', 'info'); break;
+    case 'add-camera': toast('Add stream', 'RTSP, NVR channel, or HTTP/MJPEG', 'info'); break;
+    case 'stream-menu': toast('Stream options', 'Demo: credentials, retention, cooldown', 'info'); break;
+    case 'sim-known': if (S.live.paused) setPaused(false); else simulate('known'); break;
+    case 'sim-unknown': if (S.live.paused) setPaused(false); else simulate('unknown'); break;
+    case 'sim-attack': if (S.live.paused) setPaused(false); else simulate('attack'); break;
+    case 'sim-pause': setPaused(!S.live.paused); break;
+  }
+});
+
+function onKey(e){
+  if (e.key === 'Escape'){ closeModal(); closeDrawer(); if (S.tour.active) endTour(false); return; }
+  if (S.tour.active && e.key === 'ArrowRight'){ tourNext(); }
+  if (S.tour.active && e.key === 'ArrowLeft' && S.tour.step>0){ S.tour.step--; const st=TOUR[S.tour.step]; if (st.route!==S.route) nav(st.route); setTimeout(positionTour,260); }
+}
+
+/* ---------------------------- Intro ---------------------------- */
+function showIntro(){
+  const root = document.createElement('div');
+  root.className = 'intro'; root.id = 'intro';
+  root.innerHTML = `
+    <div class="intro-card">
+      <div class="intro-logo"><span class="logo" style="width:56px;height:56px">${LOGO}</span></div>
+      <div class="pill blue" style="margin-bottom:12px">${icon('spark')} INTERACTIVE PRODUCT DEMO</div>
+      <h1>Secure every door.<br><span>Brand it as yours.</span></h1>
+      <p class="lead">A clickable walkthrough of <b data-brand-full style="color:#dcecf9">${esc(S.brand.full)}</b> — local face verification, Axis door control, encrypted templates, and a signed audit trail.</p>
+      <div class="intro-bullets">
+        <div class="intro-bullet">${icon('shield')}<b>Try a verification</b><p>Simulate a known person, an unknown face, or a spoof attempt at the kiosk.</p></div>
+        <div class="intro-bullet">${icon('door')}<b>Unlock a door</b><p>Release a controller, change policy, and watch the event land in audit.</p></div>
+        <div class="intro-bullet">${icon('layers')}<b>Rebrand the app</b><p>Switch the whole platform to your own brand, live, in one click.</p></div>
+      </div>
+      <div class="intro-cta">
+        <button class="btn primary" data-intro="tour">${icon('map')} Start guided tour ${icon('arrow')}</button>
+        <button class="btn ghost" data-intro="free">${icon('eye')} Explore on my own</button>
+      </div>
+      <p class="intro-note">No camera access &middot; nothing leaves this browser &middot; simulated data for demonstration</p>
+      <p class="intro-note" id="introSiteLink"></p>
+    </div>`;
+  document.body.appendChild(root);
+  if (location.pathname.includes('/demo/')) {
+    const link = root.querySelector('#introSiteLink');
+    if (link) link.innerHTML = '<a href="../">&larr; Back to the product site</a>';
+  }
+  root.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-intro]'); if (!b) return;
+    root.classList.add('out'); setTimeout(()=>root.remove(), 360);
+    if (b.dataset.intro === 'tour') setTimeout(()=>startTour(0), 380);
+    else toast('You’re in control', 'Everything is clickable. Use the dock to restart or tour.', 'info');
+  });
+}
+
+/* ---------------------------- Boot ---------------------------- */
+try { init(); }
+catch (err){
+  const el = document.createElement('div'); el.className='boot-error';
+  el.textContent = 'Demo error: ' + (err && err.stack || err);
+  document.body.appendChild(el);
+  console.error(err);
+}
+})();
+</script>
+</body>
+</html>
