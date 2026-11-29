@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<meta name="description" content="Interactive product demo of Aegis Access: local face verification, Axis door control, encrypted templates, and a signed audit trail.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Interactive product demo of Aegis Access: live webcam preview, local face verification workflow, Axis door control, encrypted templates, and a signed audit trail. Camera frames are never stored or saved.">
 <title>Aegis Access — Interactive Product Demo</title>
 <style>
 :root{
@@ -316,6 +316,44 @@ nav{display:flex;flex-direction:column;gap:2px}
   background:radial-gradient(120% 90% at 50% 0%,#12202e 0%,#0a121b 48%,#050a10 100%);
 }
 .feed{position:absolute;inset:0}
+.cam-video{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  transform:scaleX(-1);opacity:0;transition:opacity .5s ease;
+  filter:saturate(.8) contrast(1.05) brightness(.92);
+}
+.stage.live-cam .cam-video{opacity:1}
+.stage.live-cam .subject{opacity:0!important;transform:none}
+.stage.live-cam .feed-wall,.stage.live-cam .feed-door,.stage.live-cam .feed-pool{opacity:0}
+.stage.live-cam .feed-grain{opacity:.12}
+.feed-wall,.feed-door,.feed-pool{transition:opacity .4s}
+.live-badge{
+  position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:3;
+  display:none;align-items:center;gap:6px;padding:3px 8px;border-radius:20px;
+  background:rgba(5,11,17,.62);border:1px solid rgba(52,211,153,.3);backdrop-filter:blur(6px);
+  font-family:var(--mono);font-size:7.5px;letter-spacing:.08em;color:#9fe8cd;white-space:nowrap;
+}
+.stage.live-cam .live-badge{display:inline-flex}
+.live-badge i{width:5px;height:5px;border-radius:50%;background:var(--green);box-shadow:0 0 7px rgba(52,211,153,.9);animation:pulseDot 1.6s infinite}
+.cam-privacy{
+  display:flex;align-items:center;gap:7px;padding:8px 12px;border-top:1px solid var(--line2);
+  background:rgba(255,255,255,.012);font-size:9px;color:#63768b;line-height:1.45;
+}
+.cam-privacy .i{width:12px;height:12px;color:var(--accent);flex:0 0 auto}
+.cam-privacy b{color:#b8c9da;font-weight:600}
+.consent-points{display:grid;gap:8px;margin-bottom:12px}
+.consent-point{
+  display:flex;gap:10px;align-items:flex-start;padding:10px 11px;border-radius:9px;
+  border:1px solid var(--line);background:rgba(255,255,255,.022);
+}
+.consent-point .ci{
+  width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex:0 0 auto;
+  background:rgba(var(--a),.1);color:var(--accent);border:1px solid rgba(var(--a),.2);
+}
+.consent-point .ci .i{width:13px;height:13px}
+.consent-point b{display:block;font-size:10.5px}
+.consent-point p{font-size:9.5px;color:var(--dim);line-height:1.45;margin-top:1px}
+.consent-note{font-size:9px;color:#5d7085;line-height:1.5;padding:2px 2px 0}
+.sim-btn.cam{color:#bfe6ff;border-color:rgba(var(--a),.32);background:rgba(var(--a),.09)}
 .feed-wall{
   position:absolute;inset:0;
   background:
@@ -1064,6 +1102,7 @@ const S = {
     conf: e.conf, liveness: e.liveness, hash: fakeHash(), tone: e.result==='Granted'?'green':e.result==='Denied'?'red':'purple'
   })),
   live: { runId:0, timers:[], paused:false, phase:'idle', subject:null },
+  cam: { stream:null, active:false, lastVerdict:0 },
   dirQuery:'',
   dirFilter:'All roles',
   auditFilter:'All',
@@ -1205,10 +1244,12 @@ views.live = () => `
           <span class="mono">1920&times;1080 &middot; 24 FPS</span><span class="mono right">INFERENCE 18ms</span></div>
         <div class="stage" id="stage">
           <div class="feed">
+            <video class="cam-video" id="camVideo" muted playsinline autoplay></video>
             <div class="feed-wall"></div><div class="feed-door"></div><div class="feed-pool"></div>
             <div class="subject" id="subject">${PERSON_SVG}</div>
             <div class="feed-grain"></div><div class="feed-scan"></div><div class="feed-vignette"></div>
           </div>
+          <span class="live-badge"><i></i> LIVE CAMERA &middot; NOT RECORDED</span>
           <div class="bbox"><em></em><em></em><em></em><em></em>
             <i style="left:34%;top:34%"></i><i style="left:66%;top:34%"></i><i style="left:50%;top:50%"></i><i style="left:42%;top:66%"></i><i style="left:58%;top:66%"></i>
           </div>
@@ -1228,8 +1269,10 @@ views.live = () => `
           <button class="sim-btn" data-action="sim-unknown">${icon('alert')} Unknown subject</button>
           <button class="sim-btn" data-action="sim-attack">${icon('camera')} Spoof attempt</button>
           <span class="spacer"></span>
+          <button class="sim-btn cam" data-action="cam-toggle" id="camBtn">${icon('camera')} Use camera</button>
           <button class="sim-btn" data-action="sim-pause" id="pauseBtn">${icon('pause')} Pause</button>
         </div>
+        <div class="cam-privacy" id="camPrivacy">${icon('camera')}<span>Camera is optional. If enabled, frames are analyzed on this device and <b>never stored or saved</b>.</span></div>
       </div>
       <div class="live-bottom">
         <div class="panel">
@@ -1264,7 +1307,7 @@ views.live = () => `
         <div class="panel-head"><span>${icon('clock')} Recent activity</span><span class="mono">TODAY</span></div>
         <div class="feedlist" id="liveFeed">${S.events.slice(0,4).map(feedRow).join('')}</div>
       </div>
-      <div class="privacy-note">${icon('lock')} Encrypted template comparison &middot; no image retention &middot; decisions never leave this kiosk</div>
+      <div class="privacy-note">${icon('lock')} No frames are stored or saved &middot; images never leave this browser &middot; decisions stay in this session</div>
     </div>
   </div>`;
 
@@ -1593,6 +1636,7 @@ views.settings = () => `
 function nav(route, opts={}){
   if (!views[route]) route = 'overview';
   if (S.tour.active && !S.tour.navigating) endTour(false);
+  if (S.route === 'live' && route !== 'live' && S.cam.active) stopCamera(true);
   const changed = route !== S.route;
   S.route = route;
   if (route !== 'live' && S.route !== 'live') {} // noop
@@ -1615,8 +1659,14 @@ function nav(route, opts={}){
 function afterRender(route){
   if (route === 'directory'){ renderDirList(); const inp = $('#dirSearch'); if (inp){ inp.addEventListener('input', e => { S.dirQuery = e.target.value; renderDirList(); }); inp.addEventListener('keydown', e => { if (e.key === 'Escape'){ e.target.value=''; S.dirQuery=''; renderDirList(); } }); } }
   $$('[data-count]').forEach(countUp);
-  if (route === 'overview'){} // nothing
-  if (route === 'live'){ startLiveLoop(); }
+  if (route === 'live'){
+    if (S.cam.active && S.cam.stream){
+      const v = $('#camVideo'); if (v){ v.srcObject = S.cam.stream; v.play().catch(()=>{}); }
+      $('#stage')?.classList.add('live-cam');
+    }
+    updateCamUI();
+    startLiveLoop();
+  }
   if (route === 'audit'){ /* static */ }
 }
 
@@ -1638,6 +1688,16 @@ let liveIndex = 0;
 function startLiveLoop(){
   clearLiveTimers();
   if (S.live.paused) { updatePauseBtn(); return; }
+  if (S.cam.active){
+    S.live.phase = 'idle';
+    resetResult();
+    setStageIdle('Camera live — step into frame', 'Nothing is being recorded or saved');
+    markSteps(-1);
+    startMotionWatch();
+    updateCamUI();
+    scheduleCameraCheck(3200);
+    return;
+  }
   simulate('known', true);
 }
 
@@ -1652,8 +1712,164 @@ function updatePauseBtn(){
   b.innerHTML = S.live.paused ? `${icon('play')} Resume` : `${icon('pause')} Pause`;
 }
 
+/* ------------------------------------------------------------------ */
+/* Camera                                                              */
+/* ------------------------------------------------------------------ */
+let motionRaf = 0, motionPrev = null, motionCanvas = null, motionCtx = null, motionHotAt = 0, motionLastCheck = 0;
+
+function updateCamUI(){
+  const btn = $('#camBtn');
+  if (btn) btn.innerHTML = S.cam.active ? `${icon('x')} Stop camera` : `${icon('camera')} Use camera`;
+  const known = $('[data-action="sim-known"]');
+  if (known) known.innerHTML = S.cam.active ? `${icon('user')} Verify me` : `${icon('user')} Next person`;
+  const note = $('#camPrivacy');
+  if (note) note.innerHTML = S.cam.active
+    ? icon('lock') + '<span><b>Camera live</b> &mdash; the preview stays in this browser tab. Frames are analyzed on-device and <b>never stored or saved</b>.</span>'
+    : icon('camera') + '<span>Camera is optional. If enabled, frames are analyzed on this device and <b>never stored or saved</b>.</span>';
+}
+
+function askCamera(){
+  if (S.cam.active) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    toast('No camera available', 'This browser does not expose a camera to web pages.', 'bad');
+    return;
+  }
+  openModal(`
+    <div class="modal-head"><div><h2>Use your camera?</h2><p>See the verification workflow react to you, live.</p></div>
+      <button class="x-btn" data-action="close-modal">${icon('x')}</button></div>
+    <div class="consent-points">
+      <div class="consent-point"><span class="ci">${icon('shield')}</span><div><b>Processed on this device</b><p>A small, low-resolution copy of each frame is compared in memory to detect movement. It is discarded immediately.</p></div></div>
+      <div class="consent-point"><span class="ci">${icon('trash')}</span><div><b>Never stored or saved</b><p>No recording, screenshot, upload, or biometric template. Nothing is written to disk or sent anywhere.</p></div></div>
+      <div class="consent-point"><span class="ci">${icon('x')}</span><div><b>Stop anytime</b><p>Press Stop camera, leave this screen, or close the tab and the stream ends.</p></div></div>
+    </div>
+    <p class="consent-note">${icon('alert')} The match shown in this browser demo is simulated. No identity is actually verified, and no face data is enrolled.</p>
+    <div class="modal-foot"><button class="btn small ghost" data-action="close-modal">Not now</button>
+      <button class="btn small primary" data-action="cam-enable">${icon('camera')} Enable camera</button></div>`);
+}
+
+async function enableCamera(){
+  closeModal();
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
+    });
+    S.cam.stream = stream;
+    S.cam.active = true;
+    clearLiveTimers();
+    S.live.phase = 'idle';
+    const v = $('#camVideo');
+    if (v) { v.srcObject = stream; try { await v.play(); } catch (_) {} }
+    $('#stage')?.classList.add('live-cam');
+    resetResult();
+    setStageIdle('Camera live — step into frame', 'Nothing is being recorded or saved');
+    markSteps(-1);
+    updateCamUI();
+    startMotionWatch();
+    scheduleCameraCheck(3400);
+    toast('Camera on', 'Live preview only — nothing is stored or saved', 'ok');
+  } catch (err) {
+    const denied = err && (err.name === 'NotAllowedError' || err.name === 'SecurityError');
+    S.cam.active = false;
+    toast(denied ? 'Camera permission denied' : 'Camera unavailable',
+      denied ? 'You can keep using the simulated feed.' : 'Using the simulated feed instead.', 'bad');
+    if (S.route === 'live') startLiveLoop();
+  }
+}
+
+function stopCamera(silent){
+  stopMotionWatch();
+  if (S.cam.stream) {
+    S.cam.stream.getTracks().forEach(track => { try { track.stop(); } catch (_) {} });
+  }
+  S.cam.stream = null;
+  S.cam.active = false;
+  const v = $('#camVideo');
+  if (v) v.srcObject = null;
+  try { if (motionCtx) motionCtx.clearRect(0, 0, 48, 27); } catch (_) {}
+  motionPrev = null;
+  $('#stage')?.classList.remove('live-cam');
+  updateCamUI();
+  if (!silent && S.route === 'live'){
+    toast('Camera stopped', 'Nothing was stored or saved', 'info');
+    startLiveLoop();
+  }
+}
+
+function stopMotionWatch(){
+  if (motionRaf) cancelAnimationFrame(motionRaf);
+  motionRaf = 0;
+  motionPrev = null;
+  motionHotAt = 0;
+  motionLastCheck = 0;
+}
+
+function scheduleCameraCheck(delay = 3200){
+  if (!S.cam.active) return;
+  const id = S.live.runId;
+  t(() => {
+    if (S.cam.active && S.live.phase === 'idle' && !S.live.paused && S.route === 'live') simulate('known', true, true);
+  }, delay, id);
+}
+
+function startMotionWatch(){
+  stopMotionWatch();
+  const v = $('#camVideo');
+  if (!v) return;
+  if (!motionCanvas) {
+    motionCanvas = document.createElement('canvas');
+    motionCanvas.width = 48;
+    motionCanvas.height = 27;
+    motionCtx = motionCanvas.getContext('2d', { willReadFrequently: true });
+  }
+  const loop = (ts) => {
+    if (!S.cam.active) return;
+    const video = $('#camVideo');
+    if (video && document.body.contains(video) && video.readyState >= 2 && video.videoWidth && !S.live.paused){
+      if (!motionLastCheck || ts - motionLastCheck > 120){
+        motionLastCheck = ts;
+        try {
+          motionCtx.drawImage(video, 0, 0, 48, 27);
+          const data = motionCtx.getImageData(0, 0, 48, 27).data;
+          if (motionPrev){
+            let diff = 0;
+            for (let i = 0; i < data.length; i += 4){
+              diff += Math.abs(data[i] - motionPrev[i]) + Math.abs(data[i + 1] - motionPrev[i + 1]) + Math.abs(data[i + 2] - motionPrev[i + 2]);
+            }
+            diff /= 48 * 27 * 3;
+            if (diff > 3.0) motionHotAt = Date.now();
+          }
+          motionPrev = data.slice(0);
+          const wall = Date.now();
+          const present = wall - motionHotAt < 9000;
+          const stage = $('#stage');
+          if (stage && S.live.phase === 'idle'){
+            if (present){
+              if (!stage.classList.contains('present')){
+                stage.classList.add('present');
+                const s = $('#hudSubjects'); if (s) s.textContent = '1 SUBJECT';
+                const lk = $('#hudLock'); if (lk) lk.textContent = 'SUBJECT LOCK';
+                const b = $('#stageBadge'); if (b) b.textContent = 'SUBJECT DETECTED';
+                const h = $('#camHint'); if (h) h.textContent = 'Hold still, look at the camera';
+                const h2 = $('#camHint2'); if (h2) h2.textContent = 'Preview only — not recorded';
+              }
+              if (wall - S.cam.lastVerdict > 6000 && wall - motionHotAt < 2500) simulate('known', true, true);
+            } else if (stage.classList.contains('present')){
+              stage.classList.remove('present');
+              const s = $('#hudSubjects'); if (s) s.textContent = 'STANDBY';
+              setStageIdle('Step into frame to verify', 'Camera live — nothing stored or saved');
+            }
+          }
+        } catch (_) { /* frame not readable yet */ }
+      }
+    }
+    motionRaf = requestAnimationFrame(loop);
+  };
+  motionRaf = requestAnimationFrame(loop);
+}
+
 function setStep(n, deny=false){
-  $('#liveSteps .step').forEach(el => {
+  $$('#liveSteps .step').forEach(el => {
     const i = Number(el.dataset.step);
     el.classList.toggle('done', i < n);
     el.classList.toggle('active', i === n && !deny);
@@ -1699,8 +1915,9 @@ function resetResult(){
     <div><span>LIVENESS</span><b id="mLiveness">—</b></div><div><span>QUALITY</span><b id="mQuality">—</b></div></div>`;
 }
 
-function simulate(kind='known', auto=false){
+function simulate(kind='known', auto=false, viaCam=false){
   if (S.route !== 'live') return;
+  viaCam = !!viaCam && S.cam.active;
   clearLiveTimers();
   const id = S.live.runId;
   S.live.phase = 'running';
@@ -1712,11 +1929,18 @@ function simulate(kind='known', auto=false){
   let person, distance, conf, liveness, label;
 
   if (kind === 'known'){
-    const name = LIVE_SUBJECTS[liveIndex++ % LIVE_SUBJECTS.length];
-    person = S.identities.find(p => p.name === name) || S.identities[0];
-    distance = person.distance;
-    liveness = person.liveness;
-    conf = Math.round(100 - distance * 34 - (Math.random()*4));
+    if (viaCam){
+      person = { name:'Live demo subject', id:'VISITOR', role:'Camera check', dept:'Not stored' };
+      distance = 0.31 + Math.random() * 0.05;
+      liveness = 'Eye blink';
+      conf = Math.round(99 - distance * 30);
+    } else {
+      const name = LIVE_SUBJECTS[liveIndex++ % LIVE_SUBJECTS.length];
+      person = S.identities.find(p => p.name === name) || S.identities[0];
+      distance = person.distance;
+      liveness = person.liveness;
+      conf = Math.round(100 - distance * 34 - (Math.random()*4));
+    }
     label = person.name;
   } else if (kind === 'unknown'){
     person = { name:'Unknown subject', id:'—', role:'No match', dept:'—', distance:0.78 };
@@ -1785,6 +2009,7 @@ function simulate(kind='known', auto=false){
   function finish(){
     if (S.live.phase === 'verdict') return;
     S.live.phase = 'verdict';
+    if (S.cam.active) S.cam.lastVerdict = Date.now();
     const granted = kind === 'known' && distance <= S.threshold + 0.0001;
     const card = $('#resultCard'); if (!card) return;
     const stageEl = $('#stage');
@@ -1796,18 +2021,18 @@ function simulate(kind='known', auto=false){
       $('#hudLive').textContent = 'ACCESS GRANTED'; $('#hudLive').className = 'ok';
       $('#hudQuality').textContent = 'QUALITY 92/100';
       $('#camHint').textContent = 'Access granted — door released';
-      $('#camHint2').textContent = 'Re-arm in 5.5s';
+      $('#camHint2').textContent = viaCam ? 'Preview only — nothing recorded or saved' : 'Re-arm in 5.5s';
       $('#stageBadge').textContent = 'ACCESS GRANTED';
       const initials = person.name.split(' ').map(x=>x[0]).join('').slice(0,2);
       $('#resultBody').innerHTML = `
         <div class="person-row">${avatar(initials, toneFor(person.name))}<div><b>${esc(person.name)}</b><p>${esc(person.id)} &middot; ${esc(person.role)} &middot; ${esc(person.dept)}</p></div>
           <div class="conf-ring" id="confRing" style="--p:${conf}"><b id="confVal">${conf}</b><small>%</small></div></div>
-        <div class="verdict"><b style="color:var(--green)">Access granted</b><p>${esc(person.name)} &middot; Main entrance unlocked</p></div>
+        <div class="verdict"><b style="color:var(--green)">Access granted</b><p>${viaCam ? 'Live camera check &middot; simulated match &middot; nothing stored' : esc(person.name) + ' &middot; Main entrance unlocked'}</p></div>
         <div class="door-strip">${icon('door')}<span>Main entrance</span><em class="green">UNLOCKED &middot; 5s</em></div>
         <div class="result-grid"><div><span>DISTANCE</span><b>${distance.toFixed(4)}</b></div><div><span>THRESHOLD</span><b>${S.threshold.toFixed(2)}</b></div>
-        <div><span>LIVENESS</span><b>${esc(liveness)}</b></div><div><span>QUALITY</span><b>92/100</b></div></div>`;
-      addEvent({ name:person.name, door:'Main entrance', result:'Granted', conf: conf+'%', liveness });
-      toast('Access granted', `${person.name} · Main entrance`, 'ok');
+        <div><span>LIVENESS</span><b>${esc(liveness)}${viaCam?' (demo)':''}</b></div><div><span>QUALITY</span><b>92/100</b></div></div>`;
+      addEvent({ name:person.name, door:'Main entrance', result:'Granted', conf: conf+'%', liveness: viaCam ? 'Eye blink (demo)' : liveness });
+      toast('Access granted', viaCam ? 'Live camera check · nothing stored' : `${person.name} · Main entrance`, 'ok');
       pulseDoor('main');
     } else {
       const reason = kind === 'attack' ? 'Liveness check failed — possible presentation attack'
@@ -1819,7 +2044,7 @@ function simulate(kind='known', auto=false){
       if (stageEl) stageEl.classList.add('denied');
       $('#hudLive').textContent = 'ACCESS DENIED'; $('#hudLive').className = 'warn';
       $('#camHint').textContent = 'Access denied — door remains locked';
-      $('#camHint2').textContent = 'Attempt recorded locally';
+      $('#camHint2').textContent = viaCam ? 'Preview only — nothing saved' : 'Session log only';
       $('#stageBadge').textContent = 'ACCESS DENIED';
       setStep(kind==='attack'?2:3, true);
       const initials = kind==='unknown' ? '?' : '!!';
@@ -1837,9 +2062,15 @@ function simulate(kind='known', auto=false){
     t(() => {
       if (S.route !== 'live' || S.live.paused) return;
       resetResult();
-      setStageIdle('Re-arming camera…', 'Next subject in a moment');
       markSteps(-1);
-      t(() => simulate('known'), 900, id);
+      if (S.cam.active){
+        S.live.phase = 'idle';
+        const st = $('#stage'); if (st) st.classList.remove('present');
+        setStageIdle('Ready for the next check', 'Step into frame whenever you are ready');
+      } else {
+        setStageIdle('Re-arming camera…', 'Next subject in a moment');
+        t(() => simulate('known'), 900, id);
+      }
     }, 5200, id);
   }
 }
@@ -2249,6 +2480,9 @@ function init(){
   });
   window.addEventListener('resize', () => { if (S.tour.active) positionTour(); });
   document.addEventListener('keydown', onKey);
+  window.addEventListener('pagehide', () => {
+    if (S.cam.stream) S.cam.stream.getTracks().forEach(t => { try { t.stop(); } catch (_) {} });
+  });
 
   if (!new URLSearchParams(location.search).has('no-intro')) showIntro();
 }
@@ -2354,10 +2588,12 @@ document.addEventListener('click', (e) => {
     case 'add-door': toast('Add door', 'Demo: Axis VAPIX and HTTP relay supported', 'info'); break;
     case 'add-camera': toast('Add stream', 'RTSP, NVR channel, or HTTP/MJPEG', 'info'); break;
     case 'stream-menu': toast('Stream options', 'Demo: credentials, retention, cooldown', 'info'); break;
-    case 'sim-known': if (S.live.paused) setPaused(false); else simulate('known'); break;
+    case 'sim-known': if (S.live.paused) setPaused(false); simulate('known', false, S.cam.active); break;
     case 'sim-unknown': if (S.live.paused) setPaused(false); else simulate('unknown'); break;
     case 'sim-attack': if (S.live.paused) setPaused(false); else simulate('attack'); break;
     case 'sim-pause': setPaused(!S.live.paused); break;
+    case 'cam-toggle': S.cam.active ? stopCamera(false) : askCamera(); break;
+    case 'cam-enable': enableCamera(); break;
   }
 });
 
@@ -2378,15 +2614,16 @@ function showIntro(){
       <h1>Secure every door.<br><span>Brand it as yours.</span></h1>
       <p class="lead">A clickable walkthrough of <b data-brand-full style="color:#dcecf9">${esc(S.brand.full)}</b> — local face verification, Axis door control, encrypted templates, and a signed audit trail.</p>
       <div class="intro-bullets">
-        <div class="intro-bullet">${icon('shield')}<b>Try a verification</b><p>Simulate a known person, an unknown face, or a spoof attempt at the kiosk.</p></div>
+        <div class="intro-bullet">${icon('camera')}<b>Use your camera</b><p>See the kiosk react to you, live. Nothing is stored or saved.</p></div>
         <div class="intro-bullet">${icon('door')}<b>Unlock a door</b><p>Release a controller, change policy, and watch the event land in audit.</p></div>
         <div class="intro-bullet">${icon('layers')}<b>Rebrand the app</b><p>Switch the whole platform to your own brand, live, in one click.</p></div>
       </div>
       <div class="intro-cta">
-        <button class="btn primary" data-intro="tour">${icon('map')} Start guided tour ${icon('arrow')}</button>
-        <button class="btn ghost" data-intro="free">${icon('eye')} Explore on my own</button>
+        <button class="btn primary" data-intro="camera">${icon('camera')} Use my camera</button>
+        <button class="btn ghost" data-intro="tour">${icon('map')} Guided tour</button>
+        <button class="btn ghost" data-intro="free">${icon('eye')} Explore</button>
       </div>
-      <p class="intro-note">No camera access &middot; nothing leaves this browser &middot; simulated data for demonstration</p>
+      <p class="intro-note">Camera optional &middot; processed in this tab &middot; never recorded, stored, or saved</p>
       <p class="intro-note" id="introSiteLink"></p>
     </div>`;
   document.body.appendChild(root);
@@ -2398,6 +2635,10 @@ function showIntro(){
     const b = e.target.closest('[data-intro]'); if (!b) return;
     root.classList.add('out'); setTimeout(()=>root.remove(), 360);
     if (b.dataset.intro === 'tour') setTimeout(()=>startTour(0), 380);
+    else if (b.dataset.intro === 'camera'){
+      if (S.route !== 'live') nav('live');
+      setTimeout(askCamera, 420);
+    }
     else toast('You’re in control', 'Everything is clickable. Use the dock to restart or tour.', 'info');
   });
 }
